@@ -64,4 +64,7 @@ class NewPlan extends AbstractDto
     public ?string $preinstallWordpressTheme = null;
 
     public ?bool $persistentAppsAllowed = null;
+
+    /** Whether websites under this plan may use GitHub; true when omitted. */
+    public ?bool $allowGithub = null;
 }

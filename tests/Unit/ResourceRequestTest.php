@@ -13,6 +13,8 @@ use GoSuccess\Enhance\DTO\NewWebsite;
 use GoSuccess\Enhance\DTO\PersistentApp;
 use GoSuccess\Enhance\DTO\ResourceSample;
 use GoSuccess\Enhance\DTO\ResourceSampleIoDevice;
+use GoSuccess\Enhance\DTO\UnsetType;
+use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
 use GoSuccess\Enhance\DTO\WebsiteGithubConnection;
 use GoSuccess\Enhance\DTO\WebsiteResourceUsageFullListing;
 use GoSuccess\Enhance\Enhance;
@@ -123,6 +125,30 @@ final class ResourceRequestTest extends TestCase
 
         self::assertSame("\"npm\" exited with code 1\n", $enhance->websites->getWebsiteGitDeploymentLog('website-id', 'deploy-id'));
         self::assertSame('/orgs/ORG-DEFAULT/websites/website-id/git/deploys/deploy-id', $client->calls[0]['endpoint']);
+    }
+
+    public function testThePersistentAppEnvironmentIsReadAndReplaced(): void
+    {
+        $client = new SpyHttpClient(new Response(200, [['key' => 'NODE_ENV', 'value' => 'production']], '[]'));
+        $enhance = new Enhance(new Configuration('https://cp.example.com/api', 'ORG-DEFAULT', 'token'), $client);
+
+        $env = $enhance->apps->getWebsitePersistentAppEnv('website-id', 'app-id');
+        self::assertSame('/websites/website-id/apps/persistent/app-id/env', $client->calls[0]['endpoint']);
+        self::assertSame('NODE_ENV', $env[0]->key);
+        self::assertSame('production', $env[0]->value);
+
+        $client = new SpyHttpClient(new Response(200, null, ''));
+        $enhance = new Enhance(new Configuration('https://cp.example.com/api', 'ORG-DEFAULT', 'token'), $client);
+        $update = new UpdatePersistentAppEnv();
+        $update->env = $env;
+
+        self::assertTrue($enhance->apps->updateWebsitePersistentAppEnv('website-id', 'app-id', $update));
+        self::assertSame(HttpMethod::PATCH, $client->calls[0]['method']);
+        self::assertSame('{"env":[{"key":"NODE_ENV","value":"production"}]}', json_encode($client->calls[0]['body']));
+
+        $update->env = UnsetType::fromArray(['unset' => true]);
+        $enhance->apps->updateWebsitePersistentAppEnv('website-id', 'app-id', $update);
+        self::assertSame('{"env":{"unset":true}}', json_encode($client->calls[1]['body']));
     }
 
     public function testTheNodeVersionOfAPersistentAppIsAString(): void

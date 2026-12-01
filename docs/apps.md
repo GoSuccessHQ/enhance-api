@@ -17,6 +17,7 @@ Accessed via `$enhance->apps`.
 | [`getPossibleNodeVersions`](#getpossiblenodeversions) | `GET /websites/{website_id}/apps/node/possible_versions` |
 | [`getWebsiteApps`](#getwebsiteapps) | `GET /orgs/{org_id}/websites/{website_id}/apps` |
 | [`getWebsiteOpenclawInfo`](#getwebsiteopenclawinfo) | `GET /websites/{website_id}/openclaw/info` |
+| [`getWebsitePersistentAppEnv`](#getwebsitepersistentappenv) | `GET /websites/{website_id}/apps/persistent/{app_id}/env` |
 | [`getWebsitePersistentAppLog`](#getwebsitepersistentapplog) | `GET /websites/{website_id}/apps/persistent/{app_id}` |
 | [`getWebsitePersistentApps`](#getwebsitepersistentapps) | `GET /websites/{website_id}/apps/persistent` |
 | [`installNodeVersion`](#installnodeversion) | `POST /websites/{website_id}/apps/node/versions` |
@@ -32,6 +33,7 @@ Accessed via `$enhance->apps`.
 | [`setOpenclawDeviceAuth`](#setopenclawdeviceauth) | `PUT /websites/{website_id}/openclaw/device_auth_enabled` |
 | [`setOpenclawProviderKeys`](#setopenclawproviderkeys) | `PUT /websites/{website_id}/openclaw/provider_keys` |
 | [`updateWebsitePersistentApp`](#updatewebsitepersistentapp) | `PATCH /websites/{website_id}/apps/persistent/{app_id}` |
+| [`updateWebsitePersistentAppEnv`](#updatewebsitepersistentappenv) | `PATCH /websites/{website_id}/apps/persistent/{app_id}/env` |
 
 ## approveOpenclawDevice
 
@@ -233,6 +235,27 @@ Get Openclaw info (if installed)
 
 ```php
 $result = $enhance->apps->getWebsiteOpenclawInfo('website-id');
+```
+
+## getWebsitePersistentAppEnv
+
+Get the environment variables of a persistent app
+
+`GET /websites/{website_id}/apps/persistent/{app_id}/env`
+
+Returns the variables with their values, ordered by name. The values are
+secrets; this is the only endpoint that returns them. A listing of the apps
+carries only the names, in `ListedPersistentApp::$envKeys`.
+
+| Parameter | Type | Required |
+| --------- | ---- | -------- |
+| `$websiteId` | `string` | yes |
+| `$appId` | `string` | yes |
+
+```php
+foreach ($enhance->apps->getWebsitePersistentAppEnv('website-id', 'app-id') as $variable) {
+    echo $variable->key, '=', $variable->value, PHP_EOL;
+}
 ```
 
 ## getWebsitePersistentAppLog
@@ -487,5 +510,34 @@ $updatePersistentApp->workingDirectory = 'example';
 // ... set further properties as needed
 
 $result = $enhance->apps->updateWebsitePersistentApp('website-id', 'app-id', $updatePersistentApp);
+```
+
+## updateWebsitePersistentAppEnv
+
+Replace the environment variables of a persistent app
+
+`PATCH /websites/{website_id}/apps/persistent/{app_id}/env`
+
+Replaces the whole environment (at most 100 variables). Set `env` to an
+`UnsetType` with `unset = true` to delete every variable.
+
+| Parameter | Type | Required |
+| --------- | ---- | -------- |
+| `$websiteId` | `string` | yes |
+| `$appId` | `string` | yes |
+| `$updatePersistentAppEnv` | `UpdatePersistentAppEnv` | yes |
+
+```php
+use GoSuccess\Enhance\DTO\EnvironmentVariable;
+use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
+
+$variable = new EnvironmentVariable();
+$variable->key = 'NODE_ENV';
+$variable->value = 'production';
+
+$updatePersistentAppEnv = new UpdatePersistentAppEnv();
+$updatePersistentAppEnv->env = [$variable];
+
+$result = $enhance->apps->updateWebsitePersistentAppEnv('website-id', 'app-id', $updatePersistentAppEnv);
 ```
 

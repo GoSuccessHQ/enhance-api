@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GoSuccess\Enhance\Resource;
 
 use GoSuccess\Enhance\Base\AbstractResource;
+use GoSuccess\Enhance\DTO\EnvironmentVariable;
 use GoSuccess\Enhance\DTO\InstallableWebsiteAppsFullListing;
 use GoSuccess\Enhance\DTO\ListedPersistentApp;
 use GoSuccess\Enhance\DTO\N8nAdminCredentials;
@@ -18,6 +19,7 @@ use GoSuccess\Enhance\DTO\OpenclawInfo;
 use GoSuccess\Enhance\DTO\OpenclawProviderKeys;
 use GoSuccess\Enhance\DTO\PersistentApp;
 use GoSuccess\Enhance\DTO\UpdatePersistentApp;
+use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
 use GoSuccess\Enhance\DTO\WebsiteAppsFullListing;
 use GoSuccess\Enhance\Enum\HttpMethod;
 
@@ -203,6 +205,52 @@ final class AppsResource extends AbstractResource
         $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/persistent/{$appId}");
 
         return $response->text;
+    }
+
+    /**
+     * Get the environment variables of a persistent app
+     *
+     * The environment variables of this application with their values, ordered by name.
+     * The values are secrets: this is the only endpoint that returns them.
+     *
+     * @link https://apidocs.enhance.com/#/apps/getWebsitePersistentAppEnv
+     * GET /websites/{website_id}/apps/persistent/{app_id}/env
+     *
+     * @param string $websiteId The id of the website.
+     * @param string $appId The id of the app.
+     * @throws \GoSuccess\Enhance\Exception\ApiException
+     * @return EnvironmentVariable[]
+     */
+    public function getWebsitePersistentAppEnv(string $websiteId, string $appId): array
+    {
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/persistent/{$appId}/env");
+
+        return array_map(static fn (array $item): EnvironmentVariable => EnvironmentVariable::fromArray($item), (array)($response->decoded ?? []));
+    }
+
+    /**
+     * Replace the environment variables of a persistent app
+     *
+     * Replace the whole environment variable map of this application; the values are handed
+     * to the process started by appinit. Send an UnsetType as env to delete every variable.
+     *
+     * @link https://apidocs.enhance.com/#/apps/updateWebsitePersistentAppEnv
+     * PATCH /websites/{website_id}/apps/persistent/{app_id}/env
+     *
+     * @param string $websiteId The id of the website.
+     * @param string $appId The id of the app.
+     * @param UpdatePersistentAppEnv $updatePersistentAppEnv
+     * @throws \GoSuccess\Enhance\Exception\ApiException
+     * @return bool True on success
+     */
+    public function updateWebsitePersistentAppEnv(
+        string $websiteId,
+        string $appId,
+        UpdatePersistentAppEnv $updatePersistentAppEnv,
+    ): bool {
+        $response = $this->client->request(HttpMethod::PATCH, "/websites/{$websiteId}/apps/persistent/{$appId}/env", [], $updatePersistentAppEnv);
+
+        return $response->isSuccess;
     }
 
     /**

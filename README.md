@@ -3,7 +3,7 @@
 A modern, dependency-free PHP client for the [Enhance](https://enhance.com) control panel API.
 
 - **Vanilla** – zero runtime dependencies, only the `curl` and `json` extensions.
-- **Complete** – 500 operations across 34 resources, covering the Enhance API (v12.28.0); see [what is left out](docs/README.md#not-covered).
+- **Complete** – 502 operations across 34 resources, covering the Enhance API (v12.29.0); see [what is left out](docs/README.md#not-covered).
 - **Type-safe** – typed DTOs, enums, and resource methods built on PHP 8.4 features (property hooks, `readonly`, backed enums).
 
 ## Requirements
@@ -206,8 +206,8 @@ src/
   Client/              Configuration and the cURL ApiClient
   Contract/            HttpClientInterface
   Http/                Response, RawResponse, Transport and CurlTransport
-  Resource/            34 resources (500 methods)
-  DTO/                 376 hydratable data transfer objects
+  Resource/            34 resources (502 methods)
+  DTO/                 378 hydratable data transfer objects
   Enum/                71 enums + HttpMethod/HttpStatusCode
   Exception/           Typed exception hierarchy
   Base/                AbstractResource, AbstractDto
@@ -218,7 +218,7 @@ src/
 
 The `Resource`, `DTO`, and `Enum` classes were originally derived from the
 Enhance OpenAPI specification and are now maintained by hand. They follow
-version 12.28.0 of the specification, a snapshot of which is kept in
+version 12.29.0 of the specification, a snapshot of which is kept in
 [`resources/specs/oas3-api.yaml`](resources/specs/oas3-api.yaml).
 
 ```bash
