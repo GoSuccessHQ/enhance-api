@@ -65,6 +65,6 @@ class NewPlan extends AbstractDto
 
     public ?bool $persistentAppsAllowed = null;
 
-    /** Whether websites under this plan or subscription may use GitHub. */
+    /** Whether websites under this plan may use GitHub; true when omitted. */
     public ?bool $allowGithub = null;
 }

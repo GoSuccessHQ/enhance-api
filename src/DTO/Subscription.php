@@ -74,6 +74,6 @@ class Subscription extends AbstractDto
 
     public ?bool $persistentAppsAllowed = null;
 
-    /** Whether websites under this plan or subscription may use GitHub. */
+    /** Whether websites under this subscription may use GitHub. */
     public ?bool $allowGithub = null;
 }
