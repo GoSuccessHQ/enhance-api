@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Enhance\DTO;
 
+use GoSuccess\Enhance\Attribute\ArrayItemType;
 use GoSuccess\Enhance\Base\AbstractDto;
 use GoSuccess\Enhance\Enum\PersistentAppKind;
 use GoSuccess\Enhance\Enum\PersistentAppStartMode;
@@ -26,4 +27,18 @@ class ListedPersistentApp extends AbstractDto
     public ?string $id = null;
 
     public ?PersistentAppKind $appKind = null;
+
+    /**
+     * Part of the schema, but a listing never carries the values; see $envKeys.
+     * @var array<int, \GoSuccess\Enhance\DTO\EnvironmentVariable>
+     */
+    #[ArrayItemType('dto', \GoSuccess\Enhance\DTO\EnvironmentVariable::class)]
+    public ?array $env = null;
+
+    /**
+     * Names of the environment variables of the app; the values come from getWebsitePersistentAppEnv.
+     * @var string[]
+     */
+    #[ArrayItemType('string')]
+    public ?array $envKeys = null;
 }

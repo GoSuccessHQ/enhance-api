@@ -44,4 +44,7 @@ class Branding extends AbstractDto
     public ?string $stagingDomain = null;
 
     public ?CPLocale $locale = null;
+
+    /** When true, customers are not shown the banner asking them to point their domains at the panel's nameservers. */
+    public ?bool $hideNameserverBanner = null;
 }

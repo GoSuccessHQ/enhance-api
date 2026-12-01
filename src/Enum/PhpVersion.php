@@ -40,4 +40,6 @@ enum PhpVersion: string
     case Php55 = 'php55';
 
     case Php85 = 'php85';
+
+    case Php86 = 'php86';
 }

@@ -50,4 +50,7 @@ class UpdatePlan extends AbstractDto
     public mixed $preinstallWordpressTheme = null;
 
     public ?bool $persistentAppsAllowed = null;
+
+    /** Whether websites under this plan or subscription may use GitHub. */
+    public ?bool $allowGithub = null;
 }

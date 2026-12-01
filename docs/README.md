@@ -12,7 +12,7 @@ $enhance = Enhance::create('https://your-panel/api', 'org-id', 'access-token');
 
 ## Resources
 
-- [AppsResource](apps.md) — `$enhance->apps` (28 methods)
+- [AppsResource](apps.md) — `$enhance->apps` (30 methods)
 - [BackupsResource](backups.md) — `$enhance->backups` (12 methods)
 - [BrandingResource](branding.md) — `$enhance->branding` (21 methods)
 - [CustomersResource](customers.md) — `$enhance->customers` (2 methods)

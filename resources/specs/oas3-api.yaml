@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   description: orchd API docs
-  version: 12.28.0
+  version: 12.29.0
   title: orchd
 tags:
   - name: install
@@ -11716,6 +11716,69 @@ paths:
         "404":
           description: Not found
 
+  /websites/{website_id}/apps/persistent/{app_id}/env:
+    parameters:
+      - $ref: "#/components/parameters/WebsiteId"
+      - $ref: "#/components/parameters/AppId"
+    get:
+      tags:
+        - apps
+      summary: Get the environment variables of a persistent app
+      description: >-
+        The environment variables of this application with their
+        values, ordered by name, to prefill the environment editor.
+        The values are secrets: this is the only endpoint that returns
+        one, and reading them takes the same access as replacing them.
+      operationId: getWebsitePersistentAppEnv
+      security:
+        - sessionCookie: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnvironmentVariable"
+        "400":
+          description: Invalid input
+        "403":
+          description: Insufficient privileges
+        "404":
+          description: Not found
+    patch:
+      tags:
+        - apps
+      summary: Replace the environment variables of a persistent app
+      description: >-
+        Replace the whole environment variable map of this
+        application; the values are handed to the process started
+        by appinit. Send `unset: true` to delete every variable.
+        The values are secrets: this endpoint and the single-app
+        environment read are the only ones that carry them, a
+        listing only the names in `envKeys`.
+      operationId: updateWebsitePersistentAppEnv
+      security:
+        - sessionCookie: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePersistentAppEnv"
+      responses:
+        "200":
+          description: Successful
+        "400":
+          description: Invalid input
+        "403":
+          description: Insufficient privileges
+        "404":
+          description: Not found
+
   /websites/{website_id}/apps/persistent/{app_id}:
     parameters:
       - $ref: "#/components/parameters/WebsiteId"
@@ -17290,6 +17353,12 @@ components:
             theme will be preinstalled.
         persistentAppsAllowed:
           type: boolean
+        allowGithub:
+          type: boolean
+          default: true
+          description: >-
+            Whether websites belonging to subscriptions to this plan are
+            permitted to use GitHub. Defaults to true when omitted.
     LsphpSettings:
       type: object
       required:
@@ -17457,6 +17526,11 @@ components:
             theme will be preinstalled.
         persistentAppsAllowed:
           type: boolean
+        allowGithub:
+          type: boolean
+          description: >-
+            Whether websites belonging to subscriptions to this plan are
+            permitted to use GitHub.
         allowedApps:
           type: array
           description: If unset, all current and future apps are allowed.
@@ -17517,6 +17591,11 @@ components:
             theme will be preinstalled.
         persistentAppsAllowed:
           type: boolean
+        allowGithub:
+          type: boolean
+          description: >-
+            If set, whether websites belonging to subscriptions to this
+            plan are permitted to use GitHub.
         allowedApps:
           oneOf:
             - $ref: "#/components/schemas/Unset"
@@ -17616,6 +17695,7 @@ components:
         - redisAllowed
         - friendlyName
         - persistentAppsAllowed
+        - allowGithub
       properties:
         id:
           type: integer
@@ -17672,6 +17752,11 @@ components:
           type: string
         persistentAppsAllowed:
           type: boolean
+        allowGithub:
+          type: boolean
+          description: >-
+            Whether websites belonging to this subscription are permitted
+            to use GitHub.
         allowedApps:
           type: array
           description: If unset, all current and future apps are allowed.
@@ -18328,6 +18413,7 @@ components:
           php54,
           php55,
           php85,
+          php86,
         ]
     SiteAccessMember:
       type: object
@@ -20496,6 +20582,15 @@ components:
           $ref: "#/components/schemas/NodeVersion"
         appKind:
           $ref: "#/components/schemas/PersistentAppKind"
+        env:
+          type: array
+          description: >-
+            Environment variables handed to the process started for this
+            app. The values are secrets: they are accepted on creation and
+            replaced wholesale on update, but listing responses only ever
+            carry the variable names in envKeys.
+          items:
+             $ref: "#/components/schemas/EnvironmentVariable"
     PersistentAppProxyDetails:
       type: object
       required:
@@ -20518,8 +20613,19 @@ components:
               format: uuid
             appKind:
               $ref: "#/components/schemas/PersistentAppKind"
+            envKeys:
+              type: array
+              readOnly: true
+              description: >-
+                Names of the environment variables handed to the process
+                started for this app. The values are secrets, so a listing
+                carries the names only; the environment editor reads them
+                back from the single-app environment endpoint.
+              items:
+                type: string
           required:
             - id
+            - envKeys
     UpdatePersistentApp:
       type: object
       properties:
@@ -20540,6 +20646,33 @@ components:
     PersistentAppStartMode:
       type: string
       enum: ["automatic", "manual"]
+    EnvironmentVariable:
+      type: object
+      description: >-
+        One environment variable of a persistent app. A listing never
+        carries the value, which is a secret; the single-app environment
+        endpoint answers with the pair so the editor starts from what is
+        set.
+      required:
+         - key
+         - value
+      properties:
+        key:
+           type: string
+           pattern: '^[A-Za-z_][A-Za-z0-9_]*$'
+        value:
+           type: string
+    UpdatePersistentAppEnv:
+      type: object
+      properties:
+        env:
+          oneOf:
+            - $ref: "#/components/schemas/Unset"
+            - type: array
+              description: If unset, the environment of the app is left alone.
+              maxItems: 100
+              items:
+                $ref: "#/components/schemas/EnvironmentVariable"
     WebsitePersistentAppsListing:
       type: array
       items:
@@ -21553,6 +21686,9 @@ components:
           format: hostname
         locale:
           $ref: "#/components/schemas/CPLocale"
+        hideNameserverBanner:
+          description: When true, the reseller does not want its customers to be shown the banner that asks them to point their domains at the panel's nameservers. Written with `PUT /orgs/{org_id}/branding/settings/hideNameserverBanner`; a subordinate org inherits the answer of its parent reseller (or of the master org) until it stores its own.
+          type: boolean
     DomainIp:
       type: object
       required:
