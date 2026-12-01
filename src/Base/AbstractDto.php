@@ -199,7 +199,10 @@ abstract class AbstractDto implements JsonSerializable
         }
 
         if ($value instanceof self) {
-            return $value->jsonSerialize();
+            $out = $value->jsonSerialize();
+
+            // A nested DTO is a JSON object too, even when no field is set.
+            return $out === [] ? new \stdClass() : $out;
         }
 
         if (\is_array($value)) {

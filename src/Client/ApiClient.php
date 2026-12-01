@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Enhance\Client;
 
+use GoSuccess\Enhance\Base\AbstractDto;
 use GoSuccess\Enhance\Contract\HttpClientInterface;
 use GoSuccess\Enhance\Enum\HttpMethod;
 use GoSuccess\Enhance\Exception\ApiException;
@@ -153,6 +154,11 @@ final class ApiClient implements HttpClientInterface
         }
 
         $headers[] = 'Content-Type: application/json';
+
+        // A DTO stands for a JSON object, so an empty one is sent as {} rather than [].
+        if ($body instanceof AbstractDto && $body->jsonSerialize() === []) {
+            $body = new \stdClass();
+        }
 
         return json_encode($body, JSON_THROW_ON_ERROR);
     }
