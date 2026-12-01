@@ -148,6 +148,14 @@ final class ApiClientTest extends TestCase
         self::assertSame('{"env":[]}', $this->encodeBody($dto, null, $headers));
     }
 
+    public function testEmptyDtosInAListBodyAreObjects(): void
+    {
+        $headers = [];
+
+        self::assertSame('[{},{"key":"A"}]', $this->encodeBody([new EnvironmentVariable(), EnvironmentVariable::fromArray(['key' => 'A'])], null, $headers));
+        self::assertSame('{"x":{}}', $this->encodeBody(['x' => new UnsetType()], null, $headers));
+    }
+
     public function testScalarBodyIsEncodedAsJson(): void
     {
         $headers = [];

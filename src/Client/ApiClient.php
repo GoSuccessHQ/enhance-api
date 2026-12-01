@@ -155,12 +155,8 @@ final class ApiClient implements HttpClientInterface
 
         $headers[] = 'Content-Type: application/json';
 
-        // A DTO stands for a JSON object, so an empty one is sent as {} rather than [].
-        if ($body instanceof AbstractDto && $body->jsonSerialize() === []) {
-            $body = new \stdClass();
-        }
-
-        return json_encode($body, JSON_THROW_ON_ERROR);
+        // Every DTO in the body is a JSON object, so an empty one is sent as {} rather than [].
+        return json_encode(AbstractDto::toJsonValue($body), JSON_THROW_ON_ERROR);
     }
 
     private function decode(string $rawBody): mixed
