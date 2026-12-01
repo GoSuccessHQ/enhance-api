@@ -188,6 +188,15 @@ abstract class AbstractDto implements JsonSerializable
         };
     }
 
+    /**
+     * Prepare a request body for json_encode(): DTOs, enums and dates anywhere
+     * in it are converted, and every DTO becomes a JSON object, {} when empty.
+     */
+    public static function toJsonValue(mixed $value): mixed
+    {
+        return self::encode($value);
+    }
+
     private static function encode(mixed $value): mixed
     {
         if ($value instanceof DateTimeInterface) {
@@ -199,7 +208,10 @@ abstract class AbstractDto implements JsonSerializable
         }
 
         if ($value instanceof self) {
-            return $value->jsonSerialize();
+            $out = $value->jsonSerialize();
+
+            // A nested DTO is a JSON object too, even when no field is set.
+            return $out === [] ? new \stdClass() : $out;
         }
 
         if (\is_array($value)) {

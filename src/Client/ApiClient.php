@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Enhance\Client;
 
+use GoSuccess\Enhance\Base\AbstractDto;
 use GoSuccess\Enhance\Contract\HttpClientInterface;
 use GoSuccess\Enhance\Enum\HttpMethod;
 use GoSuccess\Enhance\Exception\ApiException;
@@ -154,7 +155,8 @@ final class ApiClient implements HttpClientInterface
 
         $headers[] = 'Content-Type: application/json';
 
-        return json_encode($body, JSON_THROW_ON_ERROR);
+        // Every DTO in the body is a JSON object, so an empty one is sent as {} rather than [].
+        return json_encode(AbstractDto::toJsonValue($body), JSON_THROW_ON_ERROR);
     }
 
     private function decode(string $rawBody): mixed

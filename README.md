@@ -198,6 +198,10 @@ To replace the whole client instead (no retries, no error mapping), implement
 $enhance = new Enhance($config, $myHttpClient);
 ```
 
+Encode a JSON body with `json_encode(AbstractDto::toJsonValue($body))`
+(`GoSuccess\Enhance\Base\AbstractDto`): plain `json_encode()` turns a DTO
+without any field set into `[]`, while the API expects an object.
+
 ## Architecture
 
 ```

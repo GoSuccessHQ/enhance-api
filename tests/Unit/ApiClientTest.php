@@ -6,6 +6,9 @@ namespace GoSuccess\Enhance\Tests\Unit;
 
 use GoSuccess\Enhance\Client\ApiClient;
 use GoSuccess\Enhance\Client\Configuration;
+use GoSuccess\Enhance\DTO\EnvironmentVariable;
+use GoSuccess\Enhance\DTO\UnsetType;
+use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
 use GoSuccess\Enhance\Enum\PhpVersion;
 use GoSuccess\Enhance\Enum\ServerRole;
 use GoSuccess\Enhance\Http\CurlTransport;
@@ -121,6 +124,36 @@ final class ApiClientTest extends TestCase
 
         self::assertSame('{"url":"https:\/\/example.test\/hook"}', $this->encodeBody($dto, null, $headers));
         self::assertSame(['Content-Type: application/json'], $headers);
+    }
+
+    public function testAnEmptyDtoIsEncodedAsAnObject(): void
+    {
+        $headers = [];
+
+        self::assertSame('{}', $this->encodeBody(new UpdatePersistentAppEnv(), null, $headers));
+    }
+
+    public function testNestedEmptyDtosAreObjectsAndEmptyListsStayArrays(): void
+    {
+        $headers = [];
+        $dto = new UpdatePersistentAppEnv();
+
+        $dto->env = new UnsetType();
+        self::assertSame('{"env":{}}', $this->encodeBody($dto, null, $headers));
+
+        $dto->env = [new EnvironmentVariable()];
+        self::assertSame('{"env":[{}]}', $this->encodeBody($dto, null, $headers));
+
+        $dto->env = [];
+        self::assertSame('{"env":[]}', $this->encodeBody($dto, null, $headers));
+    }
+
+    public function testEmptyDtosInAListBodyAreObjects(): void
+    {
+        $headers = [];
+
+        self::assertSame('[{},{"key":"A"}]', $this->encodeBody([new EnvironmentVariable(), EnvironmentVariable::fromArray(['key' => 'A'])], null, $headers));
+        self::assertSame('{"x":{}}', $this->encodeBody(['x' => new UnsetType()], null, $headers));
     }
 
     public function testScalarBodyIsEncodedAsJson(): void
