@@ -56,18 +56,38 @@ final class TransportTest extends TestCase
         $this->client(retries: 0)->request(HttpMethod::GET, '/version');
     }
 
-    public function testATransportFailureBecomesARequestException(): void
+    public function testATransportFailureStaysATransportExceptionAfterTheLastRetry(): void
     {
-        $this->answers = [new TransportException('connection refused'), new TransportException('connection refused')];
+        $last = new TransportException('connection refused');
+        $this->answers = [new TransportException('timed out'), $last];
 
         try {
             $this->client(retries: 1)->request(HttpMethod::GET, '/version');
             self::fail('no exception');
         } catch (RequestException $e) {
-            self::assertStringContainsString('connection refused', $e->getMessage());
+            self::assertInstanceOf(TransportException::class, $e);
+            self::assertSame('HTTP request to https://panel.example/api/version failed: connection refused', $e->getMessage());
+            self::assertSame(['url' => 'https://panel.example/api/version', 'method' => 'GET'], $e->getContext());
+            self::assertSame($last, $e->getPrevious());
         }
 
         self::assertCount(2, $this->sent, 'retried like a cURL error');
+    }
+
+    public function testATransportFailureThatIsNotRetriedIsATransportException(): void
+    {
+        $failure = new TransportException('connection refused');
+        $this->answers = [$failure];
+
+        try {
+            $this->client(retries: 1)->request(HttpMethod::POST, '/orgs');
+            self::fail('no exception');
+        } catch (RequestException $e) {
+            self::assertInstanceOf(TransportException::class, $e);
+            self::assertSame($failure, $e->getPrevious());
+        }
+
+        self::assertCount(1, $this->sent, 'a POST is never repeated');
     }
 
     public function testEnhanceTakesTheTransport(): void

@@ -59,23 +59,24 @@ final class ApiClient implements HttpClientInterface
         while (true) {
             $attempt++;
 
-            [$response, $curlError] = $this->execute($method, $url, $body, $contentType, $headers);
+            [$response, $failure] = $this->execute($method, $url, $body, $contentType, $headers);
 
-            if ($curlError === null && $response instanceof Response && ! $this->isRetryable($response->statusCode)) {
+            if ($failure === null && $response instanceof Response && ! $this->isRetryable($response->statusCode)) {
                 return $this->handle($response);
             }
 
-            if ($attempt <= $this->config->maxRetries && $this->shouldRetry($method, $response, $curlError)) {
+            if ($attempt <= $this->config->maxRetries && $this->shouldRetry($method, $response, $failure)) {
                 $this->wait($attempt, $response);
 
                 continue;
             }
 
-            if ($curlError !== null) {
-                throw new RequestException(
-                    \sprintf('HTTP request to %s failed: %s', $url, $curlError),
+            if ($failure !== null) {
+                throw new TransportException(
+                    \sprintf('HTTP request to %s failed: %s', $url, $failure->getMessage()),
                     0,
                     ['url' => $url, 'method' => $method->value],
+                    $failure,
                 );
             }
 
@@ -88,7 +89,7 @@ final class ApiClient implements HttpClientInterface
      * Execute a single request attempt.
      *
      * @param array<string, string> $extraHeaders
-     * @return array{0: Response|null, 1: string|null} Tuple of response and transport error message
+     * @return array{0: Response|null, 1: TransportException|null} Tuple of response and transport failure
      */
     private function execute(HttpMethod $method, string $url, mixed $body, ?string $contentType, array $extraHeaders): array
     {
@@ -102,7 +103,7 @@ final class ApiClient implements HttpClientInterface
         try {
             $raw = $this->transport->send($method, $url, $headers, $payload, $this->config);
         } catch (TransportException $e) {
-            return [null, $e->getMessage()];
+            return [null, $e];
         }
 
         return [new Response($raw->status, $this->decode($raw->body), $raw->body, $raw->headers), null];
@@ -260,9 +261,9 @@ final class ApiClient implements HttpClientInterface
      * errors and 5xx responses are only retried for idempotent methods, so that
      * a POST/PATCH that may already have been applied is never repeated.
      */
-    private function shouldRetry(HttpMethod $method, ?Response $response, ?string $curlError): bool
+    private function shouldRetry(HttpMethod $method, ?Response $response, ?TransportException $failure): bool
     {
-        if ($curlError !== null) {
+        if ($failure !== null) {
             return $this->isIdempotent($method);
         }
 

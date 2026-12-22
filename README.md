@@ -155,7 +155,12 @@ try {
 | 409 | `ConflictException` |
 | 429 | `RateLimitException` |
 | 5xx | `ServerException` |
-| transport error | `RequestException` |
+| transport error | `TransportException` |
+
+A `TransportException` means that no answer arrived (connection error,
+timeout); `getPrevious()` returns the exception of the transport. It extends
+`RequestException`, which is also thrown when a request cannot be sent at all,
+such as when the cURL extension is missing.
 
 Redirects are never followed and are not treated as errors: the SSO endpoints
 document a 3xx as their success case, so the response is returned and its
