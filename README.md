@@ -157,8 +157,9 @@ try {
 | 5xx | `ServerException` |
 | transport error | `TransportException` |
 
-A `TransportException` means that no answer arrived (connection error,
-timeout); `getPrevious()` returns the exception of the transport. It extends
+A `TransportException` means that no usable answer arrived (connection error,
+timeout, refused response); the request may still have been processed.
+`getPrevious()` returns the exception of the transport. The class extends
 `RequestException`, which is also thrown when a request cannot be sent at all,
 such as when the cURL extension is missing.
 
