@@ -85,6 +85,10 @@ $loginCreds->password = 's3cret';
 $loginCreds->deviceId = 'device-id';
 
 $result = $enhance->logins->createSession($loginCreds);
+
+if ($result?->authMethod !== null) {
+    // Two-factor authentication: a PIN is pending, $result->memberships is null.
+}
 ```
 
 ## deleteCurrentSession
@@ -259,7 +263,7 @@ Resends 2FA sign-in code.
 use GoSuccess\Enhance\DTO\ResendPin;
 
 $resendPin = new ResendPin();
-$resendPin->authMethod = 'example';
+$resendPin->authMethod = 'email';
 
 $result = $enhance->logins->resendPin($resendPin);
 ```
@@ -414,7 +418,7 @@ Verifies 2FA sign-in code.
 use GoSuccess\Enhance\DTO\Login2FA;
 
 $login2FA = new Login2FA();
-$login2FA->authMethod = 'example';
+$login2FA->authMethod = 'email';
 $login2FA->pin = 'example';
 
 $result = $enhance->logins->verify2FA($login2FA);

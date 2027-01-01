@@ -8,6 +8,7 @@ use GoSuccess\Enhance\Client\Configuration;
 use GoSuccess\Enhance\Contract\HttpClientInterface;
 use GoSuccess\Enhance\DTO\GitDeployInfo;
 use GoSuccess\Enhance\DTO\ListedPersistentApp;
+use GoSuccess\Enhance\DTO\LoginCreds;
 use GoSuccess\Enhance\DTO\NewResourceUuid;
 use GoSuccess\Enhance\DTO\NewWebsite;
 use GoSuccess\Enhance\DTO\PersistentApp;
@@ -105,6 +106,21 @@ final class ResourceRequestTest extends TestCase
         self::assertSame('s1,s2', $client->calls[0]['query']['servers']);
         self::assertNull($client->calls[1]['query']['roles']);
         self::assertSame('s1', $client->calls[1]['query']['servers']);
+    }
+
+    public function testCreateSessionReportsAPendingTwoFactorLogin(): void
+    {
+        $configuration = new Configuration('https://cp.example.com/api', 'org', 'token');
+        $pending = new Enhance($configuration, new SpyHttpClient(new Response(201, ['authMethod' => 'email'], '')))
+            ->logins->createSession(new LoginCreds());
+        $complete = new Enhance($configuration, new SpyHttpClient(new Response(200, ['memberships' => []], '')))
+            ->logins->createSession(new LoginCreds());
+
+        self::assertSame('email', $pending?->authMethod);
+        self::assertNull($pending->memberships);
+        self::assertNotNull($complete);
+        self::assertNull($complete->authMethod);
+        self::assertSame([], $complete->memberships);
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void
