@@ -499,6 +499,10 @@ final class WordpressResource extends AbstractResource
         ];
         $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/{$userId}/sso", $query);
 
+        if ($response->isRedirect) {
+            return $response->location;
+        }
+
         return $response->decoded === null ? null : (string)$response->decoded;
     }
 
