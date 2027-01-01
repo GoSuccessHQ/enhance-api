@@ -30,6 +30,12 @@ use GoSuccess\Enhance\Http\Transport;
  */
 final class ApiClient implements HttpClientInterface
 {
+    /**
+     * Query parameters that take a comma-separated list; their commas separate
+     * the values and stay unencoded.
+     */
+    private const array COMMA_SEPARATED = ['roles', 'servers'];
+
     private readonly Transport $transport;
 
     public function __construct(
@@ -198,7 +204,13 @@ final class ApiClient implements HttpClientInterface
                     $item = $item ? 'true' : 'false';
                 }
 
-                $pairs[] = rawurlencode($key) . '=' . rawurlencode((string)$item);
+                $encoded = rawurlencode((string)$item);
+
+                if (\in_array($key, self::COMMA_SEPARATED, true)) {
+                    $encoded = str_replace('%2C', ',', $encoded);
+                }
+
+                $pairs[] = rawurlencode($key) . '=' . $encoded;
             }
         }
 
