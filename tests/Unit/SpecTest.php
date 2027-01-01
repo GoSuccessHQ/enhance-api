@@ -54,6 +54,11 @@ final class SpecTest extends TestCase
      */
     private const array EXTRA_ENUM_CASES = ['ResourceName' => ['processes']];
 
+    /**
+     * DTO properties that stem from another response of the same operation.
+     */
+    private const array EXTRA_PROPERTIES = ['LoginMemberships' => ['authMethod']];
+
     /** @var array<string, mixed>|null */
     private static ?array $spec = null;
 
@@ -252,7 +257,7 @@ final class SpecTest extends TestCase
 
         $expected = self::properties($schema);
         $names = array_keys($properties);
-        $expectedNames = array_keys($expected);
+        $expectedNames = [...array_keys($expected), ...self::EXTRA_PROPERTIES[$name] ?? []];
         sort($names);
         sort($expectedNames);
         self::assertSame($expectedNames, $names, "Properties of {$class}");
