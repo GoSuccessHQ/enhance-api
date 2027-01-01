@@ -86,8 +86,9 @@ $loginCreds->deviceId = 'device-id';
 
 $result = $enhance->logins->createSession($loginCreds);
 
-if ($result?->authMethod !== null) {
-    // Two-factor authentication: a PIN is pending, $result->memberships is null.
+if ($result?->memberships === null) {
+    // Two-factor authentication: a PIN is pending. $result?->authMethod is
+    // "email" or "otp", or null if the API sent no body.
 }
 ```
 

@@ -182,6 +182,22 @@ final class ResourceRequestTest extends TestCase
         self::assertSame('{"allowedPhpVersions":[]}', json_encode($plan), 'a list stays a list');
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function limits(): iterable
+    {
+        foreach (['nproc', 'memoryLimit', 'iops', 'ioBandwidth', 'virtualCpus', 'swapLimit'] as $name) {
+            yield $name => [$name];
+        }
+    }
+
+    #[DataProvider('limits')]
+    public function testEachLimitKeepsItsNull(string $name): void
+    {
+        self::assertSame("{\"{$name}\":null}", json_encode(CgroupLimits::fromArray([$name => null])));
+    }
+
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void
     {
         $client = new SpyHttpClient(new Response(201, ['id' => 'uuid-1'], '{"id":"uuid-1"}'));
