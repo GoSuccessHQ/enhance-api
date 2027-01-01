@@ -167,7 +167,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerInfo(string $serverId): ?ServerInfo
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}");
 
         return \is_array($response->decoded) ? ServerInfo::fromArray($response->decoded) : null;
     }
@@ -188,7 +188,7 @@ final class ServersResource extends AbstractResource
      */
     public function configureServer(string $serverId, ServerConf $serverConf): bool
     {
-        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$serverId}", [], $serverConf);
+        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$this->segment($serverId)}", [], $serverConf);
 
         return $response->isSuccess;
     }
@@ -209,7 +209,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteSlave(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}");
 
         return $response->isSuccess;
     }
@@ -228,7 +228,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerSpecs(string $serverId): ?ServerSpecs
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/specs");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/specs");
 
         return \is_array($response->decoded) ? ServerSpecs::fromArray($response->decoded) : null;
     }
@@ -247,7 +247,7 @@ final class ServersResource extends AbstractResource
      */
     public function getAppcdVersion(string $serverId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/appcd/version");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/appcd/version");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -264,7 +264,7 @@ final class ServersResource extends AbstractResource
      */
     public function getRoundcubeSsoEnabled(string $serverId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/roundcube_sso_enabled");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/roundcube_sso_enabled");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -282,7 +282,7 @@ final class ServersResource extends AbstractResource
      */
     public function setRoundcubeSsoEnabled(string $serverId, ?bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/roundcube_sso_enabled", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/roundcube_sso_enabled", [], $value);
 
         return $response->isSuccess;
     }
@@ -301,7 +301,7 @@ final class ServersResource extends AbstractResource
      */
     public function getAppcdScreenshotConfig(string $serverId): ?ScreenshotConfig
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/appcd/screenshot/config");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/appcd/screenshot/config");
 
         return \is_array($response->decoded) ? ScreenshotConfig::fromArray($response->decoded) : null;
     }
@@ -323,7 +323,7 @@ final class ServersResource extends AbstractResource
         string $serverId,
         ScreenshotConfigUpdate $screenshotConfigUpdate,
     ): bool {
-        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$serverId}/appcd/screenshot/config", [], $screenshotConfigUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$this->segment($serverId)}/appcd/screenshot/config", [], $screenshotConfigUpdate);
 
         return $response->isSuccess;
     }
@@ -342,7 +342,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerHostnameWebsite(string $serverId): ?ServerHostnameWebsite
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/domains");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/domains");
 
         return \is_array($response->decoded) ? ServerHostnameWebsite::fromArray($response->decoded) : null;
     }
@@ -362,7 +362,7 @@ final class ServersResource extends AbstractResource
      */
     public function createServerDomain(string $serverId, ?string $value): ?WebsiteAndDomainUuid
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/domains", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/domains", [], $value);
 
         return \is_array($response->decoded) ? WebsiteAndDomainUuid::fromArray($response->decoded) : null;
     }
@@ -382,7 +382,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServerDomain(string $serverId, string $domainId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/domains/{$domainId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/domains/{$this->segment($domainId)}");
 
         return $response->isSuccess;
     }
@@ -400,7 +400,7 @@ final class ServersResource extends AbstractResource
      */
     public function updateServerPrimaryIp(string $serverId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/primary-ip", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/primary-ip", [], $value);
 
         return $response->isSuccess;
     }
@@ -418,7 +418,7 @@ final class ServersResource extends AbstractResource
      */
     public function updateServerPrimaryIpv6(string $serverId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$serverId}/primary-ipv6", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$this->segment($serverId)}/primary-ipv6", [], $value);
 
         return $response->isSuccess;
     }
@@ -435,7 +435,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServerPrimaryIpv6(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/servers/{$serverId}/primary-ipv6");
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/servers/{$this->segment($serverId)}/primary-ipv6");
 
         return $response->isSuccess;
     }
@@ -456,7 +456,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'mysqlKind' => $mysqlKind,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$serverId}/database-role", $query);
+        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$this->segment($serverId)}/database-role", $query);
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? MysqlKind::tryFrom($response->decoded) : null;
     }
@@ -477,7 +477,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'mysqlKind' => $mysqlKind,
         ];
-        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$serverId}/database-role", $query);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$this->segment($serverId)}/database-role", $query);
 
         return $response->isSuccess;
     }
@@ -494,7 +494,7 @@ final class ServersResource extends AbstractResource
      */
     public function restartMysql(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/servers/{$serverId}/database-role/restart");
+        $response = $this->client->request(HttpMethod::POST, "/v2/servers/{$this->segment($serverId)}/database-role/restart");
 
         return $response->isSuccess;
     }
@@ -511,7 +511,7 @@ final class ServersResource extends AbstractResource
      */
     public function getMysqlMyCnf(string $serverId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$serverId}/my-cnf");
+        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$this->segment($serverId)}/my-cnf");
 
         return $response->text;
     }
@@ -529,7 +529,7 @@ final class ServersResource extends AbstractResource
      */
     public function saveMysqlMyCnf(string $serverId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$serverId}/my-cnf", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$this->segment($serverId)}/my-cnf", [], $value);
 
         return $response->isSuccess;
     }
@@ -565,7 +565,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServerFromGroup(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/group");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/group");
 
         return $response->isSuccess;
     }
@@ -585,7 +585,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerStatus(string $serverId): ?ServerStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/status");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/status");
 
         return \is_array($response->decoded) ? ServerStatus::fromArray($response->decoded) : null;
     }
@@ -605,7 +605,7 @@ final class ServersResource extends AbstractResource
      */
     public function setServerStatus(string $serverId, SetServerStatus $setServerStatus): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/status", [], $setServerStatus);
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/status", [], $setServerStatus);
 
         return $response->isSuccess;
     }
@@ -624,7 +624,7 @@ final class ServersResource extends AbstractResource
      */
     public function setServerDecommissioned(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/decommissioned");
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/decommissioned");
 
         return $response->isSuccess;
     }
@@ -643,7 +643,7 @@ final class ServersResource extends AbstractResource
      */
     public function getWebserverKind(string $serverId): ?WebserverKind
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/webserver");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/webserver");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? WebserverKind::tryFrom($response->decoded) : null;
     }
@@ -663,7 +663,7 @@ final class ServersResource extends AbstractResource
      */
     public function setWebserverKind(string $serverId, SetWebserverKind $setWebserverKind): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/webserver", [], $setWebserverKind);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/webserver", [], $setWebserverKind);
 
         return $response->isSuccess;
     }
@@ -682,7 +682,7 @@ final class ServersResource extends AbstractResource
      */
     public function resetWebServerConfig(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/webserver/config/reset");
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/webserver/config/reset");
 
         return $response->isSuccess;
     }
@@ -702,7 +702,7 @@ final class ServersResource extends AbstractResource
      */
     public function setLiteSpeedAdminPassword(string $serverId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/webserver/litespeed/password", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/webserver/litespeed/password", [], $value);
 
         return $response->isSuccess;
     }
@@ -719,7 +719,7 @@ final class ServersResource extends AbstractResource
      */
     public function getSpamIpWhitelist(string $serverId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/spam/ip_whitelist");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/spam/ip_whitelist");
 
         return (array)($response->decoded ?? []);
     }
@@ -737,7 +737,7 @@ final class ServersResource extends AbstractResource
      */
     public function addSpamIpWhitelist(string $serverId, ?string $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/spam/ip_whitelist", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/spam/ip_whitelist", [], $value);
 
         return $response->isSuccess;
     }
@@ -755,7 +755,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteFromSpamIpWhitelist(string $serverId, ?string $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/spam/ip_whitelist", [], $value);
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/spam/ip_whitelist", [], $value);
 
         return $response->isSuccess;
     }
@@ -772,7 +772,7 @@ final class ServersResource extends AbstractResource
      */
     public function getSmtpRateLimitHourly(string $serverId): ?float
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/spam/smtp_rate_limit_hourly");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/spam/smtp_rate_limit_hourly");
 
         return $response->decoded === null ? null : (float)$response->decoded;
     }
@@ -790,7 +790,7 @@ final class ServersResource extends AbstractResource
      */
     public function setSmtpRateLimitHourly(string $serverId, ?float $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/spam/smtp_rate_limit_hourly", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/spam/smtp_rate_limit_hourly", [], $value);
 
         return $response->isSuccess;
     }
@@ -807,7 +807,7 @@ final class ServersResource extends AbstractResource
      */
     public function getWebsiteGeneratedRateLimitHourly(string $serverId): ?float
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/spam/website_generated_rate_limit_hourly");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/spam/website_generated_rate_limit_hourly");
 
         return $response->decoded === null ? null : (float)$response->decoded;
     }
@@ -825,7 +825,7 @@ final class ServersResource extends AbstractResource
      */
     public function setWebsiteGeneratedRateLimitHourly(string $serverId, ?float $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/spam/website_generated_rate_limit_hourly", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/spam/website_generated_rate_limit_hourly", [], $value);
 
         return $response->isSuccess;
     }
@@ -844,7 +844,7 @@ final class ServersResource extends AbstractResource
      */
     public function getEmailServerHostnameOverride(string $serverId): ?EmailServerHostnameOverride
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/email/hostname_override");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/email/hostname_override");
 
         return \is_array($response->decoded) ? EmailServerHostnameOverride::fromArray($response->decoded) : null;
     }
@@ -866,7 +866,7 @@ final class ServersResource extends AbstractResource
         string $serverId,
         ?EmailServerHostnameOverride $emailServerHostnameOverride = null,
     ): bool {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/email/hostname_override", [], $emailServerHostnameOverride);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/email/hostname_override", [], $emailServerHostnameOverride);
 
         return $response->isSuccess;
     }
@@ -883,7 +883,7 @@ final class ServersResource extends AbstractResource
      */
     public function getOutboundSpamScanningSettings(string $serverId): ?OutboundSpamScanningSettings
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/email/spam/outbound_scanning");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/email/spam/outbound_scanning");
 
         return \is_array($response->decoded) ? OutboundSpamScanningSettings::fromArray($response->decoded) : null;
     }
@@ -903,7 +903,7 @@ final class ServersResource extends AbstractResource
         string $serverId,
         ?OutboundSpamScanningSettings $outboundSpamScanningSettings = null,
     ): bool {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/email/spam/outbound_scanning", [], $outboundSpamScanningSettings);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/email/spam/outbound_scanning", [], $outboundSpamScanningSettings);
 
         return $response->isSuccess;
     }
@@ -920,7 +920,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerModSecurityStatus(string $serverId): ?ModSecStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$serverId}/modsec_status");
+        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$this->segment($serverId)}/modsec_status");
 
         return \is_array($response->decoded) ? ModSecStatus::fromArray($response->decoded) : null;
     }
@@ -940,7 +940,7 @@ final class ServersResource extends AbstractResource
      */
     public function setServerModSecurityStatus(string $serverId, ModSecStatus $modSecStatus): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$serverId}/modsec_status", [], $modSecStatus);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$this->segment($serverId)}/modsec_status", [], $modSecStatus);
 
         return $response->isSuccess;
     }
@@ -957,7 +957,7 @@ final class ServersResource extends AbstractResource
      */
     public function getOwaspRulesVersion(string $serverId): ?OwaspVersion
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$serverId}/owasp");
+        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$this->segment($serverId)}/owasp");
 
         return \is_array($response->decoded) ? OwaspVersion::fromArray($response->decoded) : null;
     }
@@ -976,7 +976,7 @@ final class ServersResource extends AbstractResource
      */
     public function updateOwaspRules(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/servers/{$serverId}/owasp");
+        $response = $this->client->request(HttpMethod::POST, "/v2/servers/{$this->segment($serverId)}/owasp");
 
         return $response->isSuccess;
     }
@@ -993,7 +993,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerModSecurityConfig(string $serverId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$serverId}/modsec_conf");
+        $response = $this->client->request(HttpMethod::GET, "/v2/servers/{$this->segment($serverId)}/modsec_conf");
 
         return $response->text;
     }
@@ -1013,7 +1013,7 @@ final class ServersResource extends AbstractResource
      */
     public function setServerModSecurityConfig(string $serverId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$serverId}/modsec_conf", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/servers/{$this->segment($serverId)}/modsec_conf", [], $value);
 
         return $response->isSuccess;
     }
@@ -1030,7 +1030,7 @@ final class ServersResource extends AbstractResource
      */
     public function resetServerModSecurityConfig(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/servers/{$serverId}/modsec_conf");
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/servers/{$this->segment($serverId)}/modsec_conf");
 
         return $response->isSuccess;
     }
@@ -1059,7 +1059,7 @@ final class ServersResource extends AbstractResource
             'start' => $start,
             'end' => $end,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/historic-stats", $query);
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/historic-stats", $query);
 
         return \is_array($response->decoded) ? ServerStatsFullListing::fromArray($response->decoded) : null;
     }
@@ -1076,7 +1076,7 @@ final class ServersResource extends AbstractResource
      */
     public function getFsQuotaStatus(string $serverId): ?FsQuotaStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/fs-quota-limits");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/fs-quota-limits");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? FsQuotaStatus::tryFrom($response->decoded) : null;
     }
@@ -1093,7 +1093,7 @@ final class ServersResource extends AbstractResource
      */
     public function enableFsQuotaLimits(string $serverId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/fs-quota-limits");
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/fs-quota-limits");
 
         return $response->isSuccess;
     }
@@ -1113,7 +1113,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerUptime(string $serverId): ?ServerUptime
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/uptime");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/uptime");
 
         return \is_array($response->decoded) ? ServerUptime::fromArray($response->decoded) : null;
     }
@@ -1133,7 +1133,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerIowait(string $serverId): ?ServerIowait
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/iowait");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/iowait");
 
         return \is_array($response->decoded) ? ServerIowait::fromArray($response->decoded) : null;
     }
@@ -1153,7 +1153,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerLoad(string $serverId): ?ServerLoad
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/load");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/load");
 
         return \is_array($response->decoded) ? ServerLoad::fromArray($response->decoded) : null;
     }
@@ -1173,7 +1173,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerDiskUsage(string $serverId): ?ServerDiskUsage
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/disk-usage");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/disk-usage");
 
         return \is_array($response->decoded) ? ServerDiskUsage::fromArray($response->decoded) : null;
     }
@@ -1193,7 +1193,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerMemoryUsage(string $serverId): ?ServerMemoryUsage
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/memory-usage");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/memory-usage");
 
         return \is_array($response->decoded) ? ServerMemoryUsage::fromArray($response->decoded) : null;
     }
@@ -1213,7 +1213,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerNetworkStats(string $serverId): ?ServerNetworkStats
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/network-stats");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/network-stats");
 
         return \is_array($response->decoded) ? ServerNetworkStats::fromArray($response->decoded) : null;
     }
@@ -1233,7 +1233,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerNetworkInterfaces(string $serverId): ?ServerNetworkInterfaces
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/interfaces");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/interfaces");
 
         return \is_array($response->decoded) ? ServerNetworkInterfaces::fromArray($response->decoded) : null;
     }
@@ -1258,7 +1258,7 @@ final class ServersResource extends AbstractResource
         string $interface,
         NewServerIp $newServerIp,
     ): bool {
-        $response = $this->client->request(HttpMethod::POST, "/servers/{$serverId}/interfaces/{$interface}/ips", [], $newServerIp);
+        $response = $this->client->request(HttpMethod::POST, "/servers/{$this->segment($serverId)}/interfaces/{$this->segment($interface)}/ips", [], $newServerIp);
 
         return $response->isSuccess;
     }
@@ -1281,7 +1281,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServerNetworkInterfaceIp(string $serverId, string $interface, string $ip): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/interfaces/{$interface}/ips/{$ip}");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/interfaces/{$this->segment($interface)}/ips/{$this->segment($ip)}");
 
         return $response->isSuccess;
     }
@@ -1302,7 +1302,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerFpmSettings(string $serverId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/php/fpm");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/php/fpm");
 
         return array_map(static fn (array $item): WebsitePhpSettings => WebsitePhpSettings::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -1324,7 +1324,7 @@ final class ServersResource extends AbstractResource
      */
     public function getWebsiteFpmSettings(string $serverId, string $websiteId): ?PhpIni
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/php/fpm/{$websiteId}");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/php/fpm/{$this->segment($websiteId)}");
 
         return \is_array($response->decoded) ? PhpIni::fromArray($response->decoded) : null;
     }
@@ -1345,7 +1345,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServerRoles(string $serverId): ?RolesInfo
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/roles");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/roles");
 
         return \is_array($response->decoded) ? RolesInfo::fromArray($response->decoded) : null;
     }
@@ -1371,7 +1371,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'disable_role_on_installation' => $disableRoleOnInstallation,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/roles/{$role->value}", $query);
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/roles/{$role->value}", $query);
 
         return $response->decoded;
     }
@@ -1405,7 +1405,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'disable_role_on_installation' => $disableRoleOnInstallation,
         ];
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/roles/{$role->value}", $query, $newBackupRole);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/roles/{$role->value}", $query, $newBackupRole);
 
         return $response->isSuccess;
     }
@@ -1436,7 +1436,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'disable_role_on_installation' => $disableRoleOnInstallation,
         ];
-        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$serverId}/roles/{$role->value}", $query, $body);
+        $response = $this->client->request(HttpMethod::PATCH, "/servers/{$this->segment($serverId)}/roles/{$role->value}", $query, $body);
 
         return $response->isSuccess;
     }
@@ -1462,7 +1462,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'disable_role_on_installation' => $disableRoleOnInstallation,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/roles/{$role->value}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/roles/{$role->value}", $query);
 
         return $response->isSuccess;
     }
@@ -1482,7 +1482,7 @@ final class ServersResource extends AbstractResource
      */
     public function getHttpdStatus(string $serverId, ServerRole $role): ?HttpdStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/roles/{$role->value}/httpd_status");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/roles/{$role->value}/httpd_status");
 
         return \is_array($response->decoded) ? HttpdStatus::fromArray($response->decoded) : null;
     }
@@ -1601,7 +1601,7 @@ final class ServersResource extends AbstractResource
      */
     public function updateServerGroup(string $groupId, ServerGroupUpdate $serverGroupUpdate): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/groups/{$groupId}", [], $serverGroupUpdate);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/groups/{$this->segment($groupId)}", [], $serverGroupUpdate);
 
         return $response->isSuccess;
     }
@@ -1621,7 +1621,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServerGroup(string $groupId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/groups/{$groupId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/groups/{$this->segment($groupId)}");
 
         return $response->isSuccess;
     }
@@ -1646,7 +1646,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'systemPackageName' => $systemPackageName,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/packages/update", $query);
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/packages/update", $query);
 
         return \is_array($response->decoded) ? UpgradableSystemPackage::fromArray($response->decoded) : null;
     }
@@ -1673,7 +1673,7 @@ final class ServersResource extends AbstractResource
         $query = [
             'systemPackageName' => $systemPackageName,
         ];
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/packages/update", $query, $systemPackage);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/packages/update", $query, $systemPackage);
 
         return $response->isSuccess;
     }
@@ -1693,7 +1693,7 @@ final class ServersResource extends AbstractResource
      */
     public function getServiceSetting(string $serverId, SettingKind $settingKind): mixed
     {
-        $response = $this->client->request(HttpMethod::GET, "/servers/{$serverId}/settings/{$settingKind->value}");
+        $response = $this->client->request(HttpMethod::GET, "/servers/{$this->segment($serverId)}/settings/{$settingKind->value}");
 
         return $response->decoded;
     }
@@ -1719,7 +1719,7 @@ final class ServersResource extends AbstractResource
         string $settingKey,
         mixed $body,
     ): ?Outcome {
-        $response = $this->client->request(HttpMethod::PUT, "/servers/{$serverId}/settings/{$settingKind->value}/{$settingKey}", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/servers/{$this->segment($serverId)}/settings/{$settingKind->value}/{$this->segment($settingKey)}", [], $body);
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? Outcome::tryFrom($response->decoded) : null;
     }
@@ -1740,7 +1740,7 @@ final class ServersResource extends AbstractResource
      */
     public function deleteServiceSetting(string $serverId, SettingKind $settingKind, string $settingKey): ?Outcome
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$serverId}/settings/{$settingKind->value}/{$settingKey}");
+        $response = $this->client->request(HttpMethod::DELETE, "/servers/{$this->segment($serverId)}/settings/{$settingKind->value}/{$this->segment($settingKey)}");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? Outcome::tryFrom($response->decoded) : null;
     }

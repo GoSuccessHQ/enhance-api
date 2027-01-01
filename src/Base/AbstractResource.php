@@ -39,4 +39,24 @@ abstract class AbstractResource
 
         return $resolved;
     }
+
+    /**
+     * Encode a value as one segment of a request path.
+     *
+     * Characters a segment may contain as they are (RFC 3986, pchar), such as
+     * the @ of an email address, stay unencoded.
+     *
+     * @throws \InvalidArgumentException When the value is a dot segment, which would address the parent resource
+     */
+    protected function segment(string $value): string
+    {
+        if ($value === '.' || $value === '..') {
+            throw new \InvalidArgumentException(\sprintf('"%s" cannot be used as a path parameter.', $value));
+        }
+
+        return strtr(rawurlencode($value), [
+            '%21' => '!', '%24' => '$', '%26' => '&', '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+', '%2C' => ',', '%3A' => ':', '%3B' => ';', '%3D' => '=', '%40' => '@',
+        ]);
+    }
 }

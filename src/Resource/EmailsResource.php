@@ -84,7 +84,7 @@ final class EmailsResource extends AbstractResource
             'includeInternal' => $includeInternal,
             'showDeleted' => $showDeleted,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/emails", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/emails", $query);
 
         return \is_array($response->decoded) ? EmailsListing::fromArray($response->decoded) : null;
     }
@@ -104,7 +104,7 @@ final class EmailsResource extends AbstractResource
      */
     public function getDomainEmailAuth(string $websiteId, string $domainName): ?EmailAuth
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/domains/{$domainName}/email-auth");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainName)}/email-auth");
 
         return \is_array($response->decoded) ? EmailAuth::fromArray($response->decoded) : null;
     }
@@ -128,7 +128,7 @@ final class EmailsResource extends AbstractResource
         string $domainName,
         EmailAuthUpdate $emailAuthUpdate,
     ): bool {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/domains/{$domainName}/email-auth", [], $emailAuthUpdate);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainName)}/email-auth", [], $emailAuthUpdate);
 
         return $response->isSuccess;
     }
@@ -148,7 +148,7 @@ final class EmailsResource extends AbstractResource
      */
     public function validateDomainEmailAuth(string $websiteId, string $domainName): ?EmailAuthValidation
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/domains/{$domainName}/email-auth/validate");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainName)}/email-auth/validate");
 
         return \is_array($response->decoded) ? EmailAuthValidation::fromArray($response->decoded) : null;
     }
@@ -170,7 +170,7 @@ final class EmailsResource extends AbstractResource
     public function getDomainLocalRemote(string $websiteId, string $domainId, ?string $orgId = null): ?LocalRemoteBody
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/local_remote");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/local_remote");
 
         return \is_array($response->decoded) ? LocalRemoteBody::fromArray($response->decoded) : null;
     }
@@ -197,7 +197,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/local_remote", [], $localRemoteBody);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/local_remote", [], $localRemoteBody);
 
         return $response->isSuccess;
     }
@@ -236,7 +236,7 @@ final class EmailsResource extends AbstractResource
             'search' => $search,
             'includeInternal' => $includeInternal,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/emails", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails", $query);
 
         return \is_array($response->decoded) ? EmailsListing::fromArray($response->decoded) : null;
     }
@@ -266,7 +266,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/emails", [], $newEmail);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/emails", [], $newEmail);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -289,7 +289,7 @@ final class EmailsResource extends AbstractResource
     public function getWebsiteEmail(string $websiteId, string $emailAddress, ?string $orgId = null): ?EmailDetailed
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}");
 
         return \is_array($response->decoded) ? EmailDetailed::fromArray($response->decoded) : null;
     }
@@ -319,7 +319,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}", [], $updateEmail);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}", [], $updateEmail);
 
         return $response->isSuccess;
     }
@@ -342,7 +342,7 @@ final class EmailsResource extends AbstractResource
     public function deleteWebsiteEmail(string $websiteId, string $emailAddress, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}");
 
         return $response->isSuccess;
     }
@@ -365,7 +365,7 @@ final class EmailsResource extends AbstractResource
     public function getWebsiteEmailClientConf(string $websiteId, string $emailAddress, ?string $orgId = null): mixed
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}/client-conf");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/client-conf");
 
         return $response->decoded;
     }
@@ -391,7 +391,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): ?Autoresponder {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}/autoresponder");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/autoresponder");
 
         return \is_array($response->decoded) ? Autoresponder::fromArray($response->decoded) : null;
     }
@@ -419,7 +419,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceId {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}/autoresponder", [], $newAutoresponder);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/autoresponder", [], $newAutoresponder);
 
         return \is_array($response->decoded) ? NewResourceId::fromArray($response->decoded) : null;
     }
@@ -445,7 +445,7 @@ final class EmailsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}/autoresponder");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/autoresponder");
 
         return $response->isSuccess;
     }
@@ -470,7 +470,7 @@ final class EmailsResource extends AbstractResource
     public function ssoToRoundcube(string $websiteId, string $emailAddress, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/emails/{$emailAddress}/sso");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/sso");
 
         return $response->location;
     }
@@ -488,7 +488,7 @@ final class EmailsResource extends AbstractResource
      */
     public function getEmailSpamThresholds(string $websiteId, string $emailAddress): ?SpamThresholds
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/emails/{$emailAddress}/spam_thresholds");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/spam_thresholds");
 
         return \is_array($response->decoded) ? SpamThresholds::fromArray($response->decoded) : null;
     }
@@ -510,7 +510,7 @@ final class EmailsResource extends AbstractResource
         string $emailAddress,
         SpamThresholds $spamThresholds,
     ): bool {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/emails/{$emailAddress}/spam_thresholds", [], $spamThresholds);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/emails/{$this->segment($emailAddress)}/spam_thresholds", [], $spamThresholds);
 
         return $response->isSuccess;
     }

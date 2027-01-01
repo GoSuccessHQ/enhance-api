@@ -395,7 +395,22 @@ final class SpecTest extends TestCase
         self::assertSame(1, $found, "{$function->getName()} sends no request");
 
         $arguments = array_values(array_filter(array_map('trim', explode(',', $match[4])), static fn (string $argument): bool => $argument !== ''));
-        $path = (string)preg_replace('~\{\$(\w+)(->value)?\}~', '{$1}', $match[3]);
+        $path = (string)preg_replace('~\{\$this->segment\(\$(\w+)\)\}~', '{$1}', $match[3]);
+
+        // Only ids and enum values may go into the path without being encoded.
+        $types = ['orgId' => 'string'];
+
+        foreach ($function->getParameters() as $parameter) {
+            $types[$parameter->getName()] = ltrim(self::typeName($parameter->getType()), '?');
+        }
+
+        preg_match_all('~\{\$(\w+)\}~', $path, $plain);
+
+        foreach ($plain[1] as $name) {
+            self::assertContains($types[$name] ?? null, ['int', 'float'], "{$function->getName()} sends \${$name} unencoded");
+        }
+
+        $path = (string)preg_replace('~\{\$(\w+)(->value)?\}~', '{$1}', $path);
 
         return [
             'method' => $match[1],

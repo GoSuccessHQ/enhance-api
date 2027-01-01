@@ -63,7 +63,7 @@ final class WordpressResource extends AbstractResource
     public function getWordpressInstallations(string $websiteId, ?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/wordpress");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/wordpress");
 
         return array_map(static fn (array $item): WpInstallation => WpInstallation::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -86,7 +86,7 @@ final class WordpressResource extends AbstractResource
     public function getWordpressSettings(string $websiteId, string $appId, ?string $orgId = null): ?WpSettings
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress");
 
         return \is_array($response->decoded) ? WpSettings::fromArray($response->decoded) : null;
     }
@@ -114,7 +114,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress", [], $updateWpSettings);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress", [], $updateWpSettings);
 
         return $response->isSuccess;
     }
@@ -136,7 +136,7 @@ final class WordpressResource extends AbstractResource
     public function getWordpressAppVersion(string $websiteId, string $appId, ?string $orgId = null): mixed
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/version");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/version");
 
         return $response->decoded;
     }
@@ -159,7 +159,7 @@ final class WordpressResource extends AbstractResource
     public function updateWordpressAppVersion(string $websiteId, string $appId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/version");
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/version");
 
         return $response->isSuccess;
     }
@@ -190,7 +190,7 @@ final class WordpressResource extends AbstractResource
         $query = [
             'refreshCache' => $refreshCache,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes", $query);
 
         return \is_array($response->decoded) ? WpThemesFullListing::fromArray($response->decoded) : null;
     }
@@ -220,7 +220,7 @@ final class WordpressResource extends AbstractResource
         $query = [
             'refreshCache' => $refreshCache,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes", $query, $installWpThemeRequest);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes", $query, $installWpThemeRequest);
 
         return $response->isSuccess;
     }
@@ -241,7 +241,7 @@ final class WordpressResource extends AbstractResource
     public function deleteWordpressTheme(string $websiteId, string $appId, string $theme, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes/{$theme}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes/{$this->segment($theme)}");
 
         return $response->isSuccess;
     }
@@ -262,7 +262,7 @@ final class WordpressResource extends AbstractResource
     public function updateWordpressTheme(string $websiteId, string $appId, string $theme, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes/{$theme}/update");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes/{$this->segment($theme)}/update");
 
         return $response->isSuccess;
     }
@@ -287,7 +287,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes/{$theme}/activate");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes/{$this->segment($theme)}/activate");
 
         return $response->isSuccess;
     }
@@ -314,7 +314,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/themes/{$theme}/auto_update", [], $value);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/themes/{$this->segment($theme)}/auto_update", [], $value);
 
         return $response->isSuccess;
     }
@@ -336,7 +336,7 @@ final class WordpressResource extends AbstractResource
     public function getWordpressUsers(string $websiteId, string $appId, ?string $orgId = null): ?WpUsersFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users");
 
         return \is_array($response->decoded) ? WpUsersFullListing::fromArray($response->decoded) : null;
     }
@@ -365,7 +365,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users", [], $newWpUser);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users", [], $newWpUser);
 
         return $response->isSuccess;
     }
@@ -386,7 +386,7 @@ final class WordpressResource extends AbstractResource
     public function getDefaultWpSsoUser(string $websiteId, string $appId, ?string $orgId = null): ?WpUser
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users/default");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/default");
 
         return \is_array($response->decoded) ? WpUser::fromArray($response->decoded) : null;
     }
@@ -411,7 +411,7 @@ final class WordpressResource extends AbstractResource
     public function setDefaultWpSsoUser(string $websiteId, string $appId, int $body, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users/default", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/default", [], $body);
 
         return $response->isSuccess;
     }
@@ -441,7 +441,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users/{$userId}", [], $updateWpUser);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/{$userId}", [], $updateWpUser);
 
         return $response->isSuccess;
     }
@@ -465,7 +465,7 @@ final class WordpressResource extends AbstractResource
     public function deleteWordpressUser(string $websiteId, string $appId, int $userId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users/{$userId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/{$userId}");
 
         return $response->isSuccess;
     }
@@ -497,7 +497,7 @@ final class WordpressResource extends AbstractResource
         $query = [
             'shouldRedirect' => $shouldRedirect,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/users/{$userId}/sso", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/users/{$userId}/sso", $query);
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -524,7 +524,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): mixed {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/wp-config/{$wpOption}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/wp-config/{$this->segment($wpOption)}");
 
         return $response->decoded;
     }
@@ -545,7 +545,7 @@ final class WordpressResource extends AbstractResource
     public function setWordpressConfig(string $websiteId, string $appId, mixed $body, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/wp-config", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/wp-config", [], $body);
 
         return $response->isSuccess;
     }
@@ -577,7 +577,7 @@ final class WordpressResource extends AbstractResource
         $query = [
             'refreshCache' => $refreshCache,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/plugins", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/plugins", $query);
 
         return \is_array($response->decoded) ? WpPluginsFullListing::fromArray($response->decoded) : null;
     }
@@ -610,7 +610,7 @@ final class WordpressResource extends AbstractResource
         $query = [
             'refreshCache' => $refreshCache,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/plugins", $query, $installWpPlugin);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/plugins", $query, $installWpPlugin);
 
         return $response->isSuccess;
     }
@@ -640,7 +640,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/plugins/{$plugin}", [], $updateWpPlugin);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/plugins/{$this->segment($plugin)}", [], $updateWpPlugin);
 
         return $response->isSuccess;
     }
@@ -668,7 +668,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/plugins/{$plugin}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/plugins/{$this->segment($plugin)}");
 
         return $response->isSuccess;
     }
@@ -696,7 +696,7 @@ final class WordpressResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/plugins/{$plugin}/version");
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/plugins/{$this->segment($plugin)}/version");
 
         return $response->isSuccess;
     }
@@ -713,7 +713,7 @@ final class WordpressResource extends AbstractResource
      */
     public function getWordPressSiteurl(string $appId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/apps/{$appId}/wordpress/url");
+        $response = $this->client->request(HttpMethod::GET, "/v2/apps/{$this->segment($appId)}/wordpress/url");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -731,7 +731,7 @@ final class WordpressResource extends AbstractResource
      */
     public function setWordPressSiteurl(string $appId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/apps/{$appId}/wordpress/url", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/apps/{$this->segment($appId)}/wordpress/url", [], $value);
 
         return $response->isSuccess;
     }
@@ -748,7 +748,7 @@ final class WordpressResource extends AbstractResource
      */
     public function getWordPressMaintenanceMode(string $appId): ?MaintenanceModeStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/apps/{$appId}/wordpress/maintenance-mode");
+        $response = $this->client->request(HttpMethod::GET, "/v2/apps/{$this->segment($appId)}/wordpress/maintenance-mode");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? MaintenanceModeStatus::tryFrom($response->decoded) : null;
     }
@@ -766,7 +766,7 @@ final class WordpressResource extends AbstractResource
      */
     public function setWordPressMaintenanceMode(string $appId, MaintenanceMode $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/apps/{$appId}/wordpress/maintenance-mode", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/apps/{$this->segment($appId)}/wordpress/maintenance-mode", [], $value);
 
         return $response->isSuccess;
     }
@@ -786,7 +786,7 @@ final class WordpressResource extends AbstractResource
     public function getWordpressInfo(string $websiteId, string $appId, ?string $orgId = null): ?WordPressInfo
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/wordpress/info");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/wordpress/info");
 
         return \is_array($response->decoded) ? WordPressInfo::fromArray($response->decoded) : null;
     }

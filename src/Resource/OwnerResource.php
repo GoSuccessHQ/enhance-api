@@ -29,7 +29,7 @@ final class OwnerResource extends AbstractResource
     public function updateOwner(OrgOwnerUpdate $orgOwnerUpdate, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/owner", [], $orgOwnerUpdate);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/owner", [], $orgOwnerUpdate);
 
         return $response->isSuccess;
     }
@@ -49,7 +49,7 @@ final class OwnerResource extends AbstractResource
     public function deleteOwner(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/owner");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/owner");
 
         return $response->isSuccess;
     }

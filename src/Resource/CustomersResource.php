@@ -62,7 +62,7 @@ final class CustomersResource extends AbstractResource
             'planId' => $planId,
             'search' => $search,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/customers", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/customers", $query);
 
         return \is_array($response->decoded) ? CustomersListing::fromArray($response->decoded) : null;
     }
@@ -83,7 +83,7 @@ final class CustomersResource extends AbstractResource
     public function createCustomer(NewCustomer $newCustomer, ?string $orgId = null): ?NewResourceUuid
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/customers", [], $newCustomer);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/customers", [], $newCustomer);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }

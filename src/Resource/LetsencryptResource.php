@@ -30,7 +30,7 @@ final class LetsencryptResource extends AbstractResource
      */
     public function createWebsiteDomainLetsencryptCerts(string $domainId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/letsencrypt");
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/letsencrypt");
 
         return $response->isSuccess;
     }
@@ -49,7 +49,7 @@ final class LetsencryptResource extends AbstractResource
      */
     public function createWebsiteMailDomainLetsencryptCerts(string $domainId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/letsencrypt_mail");
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/letsencrypt_mail");
 
         return $response->isSuccess;
     }
@@ -68,7 +68,7 @@ final class LetsencryptResource extends AbstractResource
      */
     public function performLetsEncryptPreflightCheck(string $domainId): ?LetsEncryptPreflightResult
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/letsencrypt_preflight");
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/letsencrypt_preflight");
 
         return \is_array($response->decoded) ? LetsEncryptPreflightResult::fromArray($response->decoded) : null;
     }

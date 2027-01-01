@@ -43,7 +43,7 @@ final class MetricsResource extends AbstractResource
             'end' => $end,
             'granularity' => $granularity,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/metrics", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/metrics", $query);
 
         return \is_array($response->decoded) ? WebsiteMetricsFullListing::fromArray($response->decoded) : null;
     }

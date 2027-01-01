@@ -34,7 +34,7 @@ final class PostgresqlResource extends AbstractResource
     public function getWebsitePostgresqlDbs(string $websiteId, ?string $orgId = null): ?MySQLDBsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-dbs");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-dbs");
 
         return \is_array($response->decoded) ? MySQLDBsFullListing::fromArray($response->decoded) : null;
     }
@@ -58,7 +58,7 @@ final class PostgresqlResource extends AbstractResource
     public function createWebsitePostgresqlDb(string $websiteId, NewMySQLDB $newMySQLDB, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-dbs", [], $newMySQLDB);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-dbs", [], $newMySQLDB);
 
         return $response->isSuccess;
     }
@@ -82,7 +82,7 @@ final class PostgresqlResource extends AbstractResource
     public function deleteWebsitePostgresqlDb(string $websiteId, string $dbName, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-dbs/{$dbName}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-dbs/{$this->segment($dbName)}");
 
         return $response->isSuccess;
     }
@@ -104,7 +104,7 @@ final class PostgresqlResource extends AbstractResource
     public function getWebsitePostgresqlUsers(string $websiteId, ?string $orgId = null): ?PostgresqlUsersFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users");
 
         return \is_array($response->decoded) ? PostgresqlUsersFullListing::fromArray($response->decoded) : null;
     }
@@ -130,7 +130,7 @@ final class PostgresqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users", [], $newPostgresqlUser);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users", [], $newPostgresqlUser);
 
         return $response->isSuccess;
     }
@@ -158,7 +158,7 @@ final class PostgresqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users/{$username}", [], $postgresqlUserUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users/{$this->segment($username)}", [], $postgresqlUserUpdate);
 
         return $response->isSuccess;
     }
@@ -181,7 +181,7 @@ final class PostgresqlResource extends AbstractResource
     public function deleteWebsitePostgresqlUser(string $websiteId, string $username, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users/{$username}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users/{$this->segment($username)}");
 
         return $response->isSuccess;
     }
@@ -208,7 +208,7 @@ final class PostgresqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users/{$username}/privileges", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users/{$this->segment($username)}/privileges", [], $value);
 
         return $response->isSuccess;
     }
@@ -233,7 +233,7 @@ final class PostgresqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/postgresql-users/{$username}/privileges/{$dbName}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/postgresql-users/{$this->segment($username)}/privileges/{$this->segment($dbName)}");
 
         return $response->isSuccess;
     }

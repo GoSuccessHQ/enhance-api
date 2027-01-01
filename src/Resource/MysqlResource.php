@@ -36,7 +36,7 @@ final class MysqlResource extends AbstractResource
     public function getWebsiteMySQLDBs(string $websiteId, ?string $orgId = null): ?MySQLDBsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/mysql-dbs");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs");
 
         return \is_array($response->decoded) ? MySQLDBsFullListing::fromArray($response->decoded) : null;
     }
@@ -60,7 +60,7 @@ final class MysqlResource extends AbstractResource
     public function createWebsiteMySQLDB(string $websiteId, NewMySQLDB $newMySQLDB, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/mysql-dbs", [], $newMySQLDB);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs", [], $newMySQLDB);
 
         return $response->isSuccess;
     }
@@ -84,7 +84,7 @@ final class MysqlResource extends AbstractResource
     public function deleteWebsiteMySQLDB(string $websiteId, string $dbName, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/mysql-dbs/{$dbName}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs/{$this->segment($dbName)}");
 
         return $response->isSuccess;
     }
@@ -114,7 +114,7 @@ final class MysqlResource extends AbstractResource
         $query = [
             'shouldRedirect' => $shouldRedirect,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/mysql-dbs/{$dbName}/sso", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs/{$this->segment($dbName)}/sso", $query);
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -141,7 +141,7 @@ final class MysqlResource extends AbstractResource
         $query = [
             'force' => $force,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/v2/websites/{$websiteId}/mysql/{$dbId}/sql", $query, $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::POST, "/v2/websites/{$this->segment($websiteId)}/mysql/{$this->segment($dbId)}/sql", $query, $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -163,7 +163,7 @@ final class MysqlResource extends AbstractResource
     public function downloadSql(string $websiteId, string $dbName, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/mysql-dbs/{$dbName}/sql");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs/{$this->segment($dbName)}/sql");
 
         return $response->text;
     }
@@ -185,7 +185,7 @@ final class MysqlResource extends AbstractResource
     public function getWebsiteMySQLUsers(string $websiteId, ?string $orgId = null): ?MySQLUsersFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users");
 
         return \is_array($response->decoded) ? MySQLUsersFullListing::fromArray($response->decoded) : null;
     }
@@ -208,7 +208,7 @@ final class MysqlResource extends AbstractResource
     public function createWebsiteMySQLUser(string $websiteId, NewMySQLUser $newMySQLUser, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users", [], $newMySQLUser);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users", [], $newMySQLUser);
 
         return $response->isSuccess;
     }
@@ -236,7 +236,7 @@ final class MysqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users/{$username}", [], $mySQLUserUpdate);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users/{$this->segment($username)}", [], $mySQLUserUpdate);
 
         return $response->isSuccess;
     }
@@ -259,7 +259,7 @@ final class MysqlResource extends AbstractResource
     public function deleteWebsiteMySQLUser(string $websiteId, string $username, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users/{$username}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users/{$this->segment($username)}");
 
         return $response->isSuccess;
     }
@@ -287,7 +287,7 @@ final class MysqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users/{$username}/privileges", [], $mySQLUserGrants);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users/{$this->segment($username)}/privileges", [], $mySQLUserGrants);
 
         return $response->isSuccess;
     }
@@ -315,7 +315,7 @@ final class MysqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users/{$username}/access-hosts", [], $mySQLUserAccessHosts);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users/{$this->segment($username)}/access-hosts", [], $mySQLUserAccessHosts);
 
         return $response->isSuccess;
     }
@@ -343,7 +343,7 @@ final class MysqlResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/mysql-users/{$username}/access-hosts", [], $mySQLUserAccessHosts);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-users/{$this->segment($username)}/access-hosts", [], $mySQLUserAccessHosts);
 
         return $response->isSuccess;
     }
@@ -371,7 +371,7 @@ final class MysqlResource extends AbstractResource
         $query = [
             'shouldRedirect' => $shouldRedirect,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/phpmyadmin", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/phpmyadmin", $query);
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }

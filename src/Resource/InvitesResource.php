@@ -38,7 +38,7 @@ final class InvitesResource extends AbstractResource
     public function createInvite(NewInvite $newInvite, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/invites", [], $newInvite);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/invites", [], $newInvite);
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -63,7 +63,7 @@ final class InvitesResource extends AbstractResource
      */
     public function acceptInvite(string $inviteId, ?AcceptInviteBody $acceptInviteBody = null): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/invites/{$inviteId}", [], $acceptInviteBody);
+        $response = $this->client->request(HttpMethod::POST, "/invites/{$this->segment($inviteId)}", [], $acceptInviteBody);
 
         return $response->isSuccess;
     }
@@ -84,7 +84,7 @@ final class InvitesResource extends AbstractResource
      */
     public function validateInvite(string $inviteId): ?InviteValidation
     {
-        $response = $this->client->request(HttpMethod::POST, "/invites/{$inviteId}/validate");
+        $response = $this->client->request(HttpMethod::POST, "/invites/{$this->segment($inviteId)}/validate");
 
         return \is_array($response->decoded) ? InviteValidation::fromArray($response->decoded) : null;
     }

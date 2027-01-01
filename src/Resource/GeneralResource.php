@@ -25,7 +25,7 @@ final class GeneralResource extends AbstractResource
      */
     public function uploadWebsiteBackup(string $websiteId, string $contents): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/backup/upload", [], $contents, 'application/gzip');
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/backup/upload", [], $contents, 'application/gzip');
 
         return $response->isSuccess;
     }

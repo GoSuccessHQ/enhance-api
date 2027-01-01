@@ -51,7 +51,7 @@ final class PlansResource extends AbstractResource
             'sortBy' => $sortBy,
             'sortOrder' => $sortOrder,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/plans", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/plans", $query);
 
         return \is_array($response->decoded) ? PlansListing::fromArray($response->decoded) : null;
     }
@@ -74,7 +74,7 @@ final class PlansResource extends AbstractResource
     public function createPlan(NewPlan $newPlan, ?string $orgId = null): ?NewResourceId
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/plans", [], $newPlan);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/plans", [], $newPlan);
 
         return \is_array($response->decoded) ? NewResourceId::fromArray($response->decoded) : null;
     }
@@ -96,7 +96,7 @@ final class PlansResource extends AbstractResource
     public function getPlan(int $planId, ?string $orgId = null): ?Plan
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/plans/{$planId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/plans/{$planId}");
 
         return \is_array($response->decoded) ? Plan::fromArray($response->decoded) : null;
     }
@@ -119,7 +119,7 @@ final class PlansResource extends AbstractResource
     public function updatePlan(int $planId, UpdatePlan $updatePlan, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/plans/{$planId}", [], $updatePlan);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/plans/{$planId}", [], $updatePlan);
 
         return $response->isSuccess;
     }
@@ -141,7 +141,7 @@ final class PlansResource extends AbstractResource
     public function deletePlan(int $planId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/plans/{$planId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/plans/{$planId}");
 
         return $response->isSuccess;
     }
@@ -165,7 +165,7 @@ final class PlansResource extends AbstractResource
     public function createPlanResources(int $planId, ?array $items, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/plans/{$planId}/resources", [], $items);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/plans/{$planId}/resources", [], $items);
 
         return $response->isSuccess;
     }
@@ -190,7 +190,7 @@ final class PlansResource extends AbstractResource
     public function updatePlanResource(int $planId, string $name, Resource $resource, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/plans/{$planId}/resources/{$name}", [], $resource);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/plans/{$planId}/resources/{$this->segment($name)}", [], $resource);
 
         return $response->isSuccess;
     }
@@ -214,7 +214,7 @@ final class PlansResource extends AbstractResource
     public function createPlanAllowances(int $planId, ?array $items, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/plans/{$planId}/allowances", [], $items);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/plans/{$planId}/allowances", [], $items);
 
         return $response->isSuccess;
     }
@@ -239,7 +239,7 @@ final class PlansResource extends AbstractResource
     public function updatePlanAllowance(int $planId, string $name, Allowance $allowance, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/plans/{$planId}/allowances/{$name}", [], $allowance);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/plans/{$planId}/allowances/{$this->segment($name)}", [], $allowance);
 
         return $response->isSuccess;
     }
@@ -262,7 +262,7 @@ final class PlansResource extends AbstractResource
     public function deletePlanAllowance(int $planId, string $name, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/plans/{$planId}/allowances/{$name}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/plans/{$planId}/allowances/{$this->segment($name)}");
 
         return $response->isSuccess;
     }
@@ -286,7 +286,7 @@ final class PlansResource extends AbstractResource
     public function createPlanSelections(int $planId, ?array $items, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/plans/{$planId}/selections", [], $items);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/plans/{$planId}/selections", [], $items);
 
         return $response->isSuccess;
     }
@@ -311,7 +311,7 @@ final class PlansResource extends AbstractResource
     public function updatePlanSelection(int $planId, string $name, Selection $selection, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/plans/{$planId}/selections/{$name}", [], $selection);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/plans/{$planId}/selections/{$this->segment($name)}", [], $selection);
 
         return $response->isSuccess;
     }

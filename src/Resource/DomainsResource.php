@@ -50,7 +50,7 @@ final class DomainsResource extends AbstractResource
             'sortBy' => $sortBy,
             'sortOrder' => $sortOrder,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/domains", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/domains", $query);
 
         return \is_array($response->decoded) ? DomainsListing::fromArray($response->decoded) : null;
     }
@@ -71,7 +71,7 @@ final class DomainsResource extends AbstractResource
     public function deleteDomain(string $domainId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/domains/{$domainId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}");
 
         return $response->isSuccess;
     }
@@ -92,7 +92,7 @@ final class DomainsResource extends AbstractResource
     public function getDomainAuthNs(string $domainId, ?string $orgId = null): ?AuthNsResponse
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/domains/{$domainId}/auth-ns");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}/auth-ns");
 
         return \is_array($response->decoded) ? AuthNsResponse::fromArray($response->decoded) : null;
     }
@@ -113,7 +113,7 @@ final class DomainsResource extends AbstractResource
     public function getCloudflareApiKeyDomain(string $domainId, ?string $orgId = null): ?CloudFlareApiKey
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/domains/{$domainId}/cloudflare");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}/cloudflare");
 
         return \is_array($response->decoded) ? CloudFlareApiKey::fromArray($response->decoded) : null;
     }
@@ -135,7 +135,7 @@ final class DomainsResource extends AbstractResource
     public function setCloudflareApiKeyId(string $domainId, ?string $value, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/domains/{$domainId}/cloudflare", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}/cloudflare", [], $value);
 
         return $response->isSuccess;
     }
@@ -156,7 +156,7 @@ final class DomainsResource extends AbstractResource
     public function deleteCloudflareApiKeyId(string $domainId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/domains/{$domainId}/cloudflare");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}/cloudflare");
 
         return $response->isSuccess;
     }
@@ -177,7 +177,7 @@ final class DomainsResource extends AbstractResource
     public function getCloudflareNameServers(string $domainId, ?string $orgId = null): ?CloudFlareNameServers
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/domains/{$domainId}/cloudflare/nameservers");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/domains/{$this->segment($domainId)}/cloudflare/nameservers");
 
         return \is_array($response->decoded) ? CloudFlareNameServers::fromArray($response->decoded) : null;
     }
@@ -198,7 +198,7 @@ final class DomainsResource extends AbstractResource
     public function checkDomain(NewDomain $newDomain, ?string $orgId = null): ?DomainInUseStatus
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/domains/check", [], $newDomain);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/domains/check", [], $newDomain);
 
         return \is_array($response->decoded) ? DomainInUseStatus::fromArray($response->decoded) : null;
     }
@@ -215,7 +215,7 @@ final class DomainsResource extends AbstractResource
      */
     public function getWebsiteDomainModSecStatus(string $domainId): ?ModSecStatus
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/modsec_status");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/modsec_status");
 
         return \is_array($response->decoded) ? ModSecStatus::fromArray($response->decoded) : null;
     }
@@ -233,7 +233,7 @@ final class DomainsResource extends AbstractResource
      */
     public function setWebsiteDomainModSecStatus(string $domainId, ModSecStatus $modSecStatus): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$domainId}/modsec_status", [], $modSecStatus);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$this->segment($domainId)}/modsec_status", [], $modSecStatus);
 
         return $response->isSuccess;
     }
@@ -250,7 +250,7 @@ final class DomainsResource extends AbstractResource
      */
     public function getWebsiteDomainVhost(string $domainId): ?Vhost
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/vhost");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/vhost");
 
         return \is_array($response->decoded) ? Vhost::fromArray($response->decoded) : null;
     }
@@ -268,7 +268,7 @@ final class DomainsResource extends AbstractResource
      */
     public function setWebsiteDomainVhost(string $domainId, Vhost $vhost): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$domainId}/vhost", [], $vhost);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$this->segment($domainId)}/vhost", [], $vhost);
 
         return $response->isSuccess;
     }
@@ -286,7 +286,7 @@ final class DomainsResource extends AbstractResource
      */
     public function deleteWebsiteDomainVhost(string $domainId, mixed $body): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$domainId}/vhost", [], $body);
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$this->segment($domainId)}/vhost", [], $body);
 
         return $response->isSuccess;
     }

@@ -48,7 +48,7 @@ final class SubscriptionsResource extends AbstractResource
             'sortBy' => $sortBy,
             'sortOrder' => $sortOrder,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/subscriptions", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/subscriptions", $query);
 
         return \is_array($response->decoded) ? SubscriptionsListing::fromArray($response->decoded) : null;
     }
@@ -79,7 +79,7 @@ final class SubscriptionsResource extends AbstractResource
         $query = [
             'refreshCache' => $refreshCache,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/subscriptions/{$subscriptionId}/bandwidth", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}/bandwidth", $query);
 
         return $response->decoded === null ? null : (int)$response->decoded;
     }
@@ -101,7 +101,7 @@ final class SubscriptionsResource extends AbstractResource
     public function getSubscription(float $subscriptionId, ?string $orgId = null): ?Subscription
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/subscriptions/{$subscriptionId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}");
 
         return \is_array($response->decoded) ? Subscription::fromArray($response->decoded) : null;
     }
@@ -127,7 +127,7 @@ final class SubscriptionsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/subscriptions/{$subscriptionId}", [], $updateSubscription);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}", [], $updateSubscription);
 
         return $response->isSuccess;
     }
@@ -155,7 +155,7 @@ final class SubscriptionsResource extends AbstractResource
         $query = [
             'force' => $force,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/subscriptions/{$subscriptionId}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}", $query);
 
         return $response->isSuccess;
     }
@@ -177,7 +177,7 @@ final class SubscriptionsResource extends AbstractResource
     public function calculateResourceUsage(float $subscriptionId, ?string $orgId = null): ?UsedResourcesFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/subscriptions/{$subscriptionId}/calculate-resource-usage");
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}/calculate-resource-usage");
 
         return \is_array($response->decoded) ? UsedResourcesFullListing::fromArray($response->decoded) : null;
     }
@@ -214,7 +214,7 @@ final class SubscriptionsResource extends AbstractResource
             'sortBy' => $sortBy,
             'sortOrder' => $sortOrder,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/customers/{$customerOrgId}/subscriptions", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/customers/{$this->segment($customerOrgId)}/subscriptions", $query);
 
         return \is_array($response->decoded) ? SubscriptionsListing::fromArray($response->decoded) : null;
     }
@@ -243,7 +243,7 @@ final class SubscriptionsResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceId {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/customers/{$customerOrgId}/subscriptions", [], $newSubscription);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/customers/{$this->segment($customerOrgId)}/subscriptions", [], $newSubscription);
 
         return \is_array($response->decoded) ? NewResourceId::fromArray($response->decoded) : null;
     }

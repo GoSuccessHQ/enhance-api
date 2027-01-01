@@ -170,7 +170,7 @@ final class EmailClientResource extends AbstractResource
         string $address,
         string $password,
     ): bool {
-        $response = $this->client->request(HttpMethod::PUT, "/email-client/autoresponders/{$autoresponderId}", [], $updateAutoresponder, null, $this->credentials($address, $password));
+        $response = $this->client->request(HttpMethod::PUT, "/email-client/autoresponders/{$this->segment($autoresponderId)}", [], $updateAutoresponder, null, $this->credentials($address, $password));
 
         return $response->isSuccess;
     }
@@ -193,7 +193,7 @@ final class EmailClientResource extends AbstractResource
      */
     public function deleteEmailAutoresponder(string $autoresponderId, string $address, string $password): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/email-client/autoresponders/{$autoresponderId}", [], null, null, $this->credentials($address, $password));
+        $response = $this->client->request(HttpMethod::DELETE, "/email-client/autoresponders/{$this->segment($autoresponderId)}", [], null, null, $this->credentials($address, $password));
 
         return $response->isSuccess;
     }

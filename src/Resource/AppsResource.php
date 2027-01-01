@@ -65,7 +65,7 @@ final class AppsResource extends AbstractResource
         ?string $orgId = null,
     ): ?InstallableWebsiteAppsFullListing {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/subscriptions/{$subscriptionId}/installable-apps");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/subscriptions/{$subscriptionId}/installable-apps");
 
         return \is_array($response->decoded) ? InstallableWebsiteAppsFullListing::fromArray($response->decoded) : null;
     }
@@ -87,7 +87,7 @@ final class AppsResource extends AbstractResource
     public function getWebsiteApps(string $websiteId, ?string $orgId = null): ?WebsiteAppsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps");
 
         return \is_array($response->decoded) ? WebsiteAppsFullListing::fromArray($response->decoded) : null;
     }
@@ -114,7 +114,7 @@ final class AppsResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps", [], $newWebsiteApp);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps", [], $newWebsiteApp);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -145,7 +145,7 @@ final class AppsResource extends AbstractResource
         $query = [
             'backupBeforeOperation' => $backupBeforeOperation,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}", $query);
 
         return $response->isSuccess;
     }
@@ -164,7 +164,7 @@ final class AppsResource extends AbstractResource
      */
     public function getWebsitePersistentApps(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/persistent");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/apps/persistent");
 
         return array_map(static fn (array $item): ListedPersistentApp => ListedPersistentApp::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -184,7 +184,7 @@ final class AppsResource extends AbstractResource
      */
     public function createWebsitePersistentApp(string $websiteId, PersistentApp $persistentApp): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/apps/persistent", [], $persistentApp);
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/apps/persistent", [], $persistentApp);
 
         return $response->isSuccess;
     }
@@ -202,7 +202,7 @@ final class AppsResource extends AbstractResource
      */
     public function getWebsitePersistentAppLog(string $websiteId, string $appId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/persistent/{$appId}");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/apps/persistent/{$this->segment($appId)}");
 
         return $response->text;
     }
@@ -223,7 +223,7 @@ final class AppsResource extends AbstractResource
      */
     public function getWebsitePersistentAppEnv(string $websiteId, string $appId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/persistent/{$appId}/env");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/apps/persistent/{$this->segment($appId)}/env");
 
         return array_map(static fn (array $item): EnvironmentVariable => EnvironmentVariable::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -248,7 +248,7 @@ final class AppsResource extends AbstractResource
         string $appId,
         UpdatePersistentAppEnv $updatePersistentAppEnv,
     ): bool {
-        $response = $this->client->request(HttpMethod::PATCH, "/websites/{$websiteId}/apps/persistent/{$appId}/env", [], $updatePersistentAppEnv);
+        $response = $this->client->request(HttpMethod::PATCH, "/websites/{$this->segment($websiteId)}/apps/persistent/{$this->segment($appId)}/env", [], $updatePersistentAppEnv);
 
         return $response->isSuccess;
     }
@@ -272,7 +272,7 @@ final class AppsResource extends AbstractResource
         string $appId,
         UpdatePersistentApp $updatePersistentApp,
     ): bool {
-        $response = $this->client->request(HttpMethod::PATCH, "/websites/{$websiteId}/apps/persistent/{$appId}", [], $updatePersistentApp);
+        $response = $this->client->request(HttpMethod::PATCH, "/websites/{$this->segment($websiteId)}/apps/persistent/{$this->segment($appId)}", [], $updatePersistentApp);
 
         return $response->isSuccess;
     }
@@ -290,7 +290,7 @@ final class AppsResource extends AbstractResource
      */
     public function deleteWebsitePersistentApp(string $websiteId, string $appId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/websites/{$websiteId}/apps/persistent/{$appId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/websites/{$this->segment($websiteId)}/apps/persistent/{$this->segment($appId)}");
 
         return $response->isSuccess;
     }
@@ -307,7 +307,7 @@ final class AppsResource extends AbstractResource
      */
     public function installNvm(string $websiteId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/apps/node");
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/apps/node");
 
         return $response->isSuccess;
     }
@@ -324,7 +324,7 @@ final class AppsResource extends AbstractResource
      */
     public function getPossibleNodeVersions(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/node/possible_versions");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/apps/node/possible_versions");
 
         return (array)($response->decoded ?? []);
     }
@@ -341,7 +341,7 @@ final class AppsResource extends AbstractResource
      */
     public function listInstalledNodeVersions(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/apps/node/versions");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/apps/node/versions");
 
         return (array)($response->decoded ?? []);
     }
@@ -359,7 +359,7 @@ final class AppsResource extends AbstractResource
      */
     public function installNodeVersion(string $websiteId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/apps/node/versions", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/apps/node/versions", [], $value);
 
         return $response->isSuccess;
     }
@@ -377,7 +377,7 @@ final class AppsResource extends AbstractResource
      */
     public function setDefaultNodeVersion(string $websiteId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/apps/node/versions/default", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/apps/node/versions/default", [], $value);
 
         return $response->isSuccess;
     }
@@ -394,7 +394,7 @@ final class AppsResource extends AbstractResource
      */
     public function getWebsiteOpenclawInfo(string $websiteId): ?OpenclawInfo
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/openclaw/info");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/openclaw/info");
 
         return \is_array($response->decoded) ? OpenclawInfo::fromArray($response->decoded) : null;
     }
@@ -414,7 +414,7 @@ final class AppsResource extends AbstractResource
      */
     public function openclawSso(string $websiteId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/openclaw/sso");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/openclaw/sso");
 
         return $response->location;
     }
@@ -431,7 +431,7 @@ final class AppsResource extends AbstractResource
      */
     public function openclawDeviceList(string $websiteId): ?OpenclawDeviceList
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/openclaw/devices");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/openclaw/devices");
 
         return \is_array($response->decoded) ? OpenclawDeviceList::fromArray($response->decoded) : null;
     }
@@ -449,7 +449,7 @@ final class AppsResource extends AbstractResource
      */
     public function approveOpenclawDevice(string $websiteId, string $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/openclaw/approve", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/openclaw/approve", [], $value);
 
         return $response->isSuccess;
     }
@@ -467,7 +467,7 @@ final class AppsResource extends AbstractResource
      */
     public function setOpenclawDeviceAuth(string $websiteId, bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/openclaw/device_auth_enabled", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/openclaw/device_auth_enabled", [], $value);
 
         return $response->isSuccess;
     }
@@ -484,7 +484,7 @@ final class AppsResource extends AbstractResource
      */
     public function rotateOpenclawAuthToken(string $websiteId): ?string
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/openclaw/rotate_token");
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/openclaw/rotate_token");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -501,7 +501,7 @@ final class AppsResource extends AbstractResource
      */
     public function getOpenclawProviderKeys(string $websiteId): ?OpenclawProviderKeys
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/openclaw/provider_keys");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/openclaw/provider_keys");
 
         return \is_array($response->decoded) ? OpenclawProviderKeys::fromArray($response->decoded) : null;
     }
@@ -519,7 +519,7 @@ final class AppsResource extends AbstractResource
      */
     public function setOpenclawProviderKeys(string $websiteId, OpenclawProviderKeys $openclawProviderKeys): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/openclaw/provider_keys", [], $openclawProviderKeys);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/openclaw/provider_keys", [], $openclawProviderKeys);
 
         return $response->isSuccess;
     }
@@ -554,7 +554,7 @@ final class AppsResource extends AbstractResource
      */
     public function getN8nAdminCredentials(string $websiteId): ?N8nAdminCredentials
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/n8n/admin_credentials");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/n8n/admin_credentials");
 
         return \is_array($response->decoded) ? N8nAdminCredentials::fromArray($response->decoded) : null;
     }
@@ -572,7 +572,7 @@ final class AppsResource extends AbstractResource
      */
     public function setN8nAdminCredentials(string $websiteId, N8nAdminCredentialsBody $n8nAdminCredentialsBody): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/n8n/admin_credentials", [], $n8nAdminCredentialsBody);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/n8n/admin_credentials", [], $n8nAdminCredentialsBody);
 
         return $response->isSuccess;
     }
@@ -592,7 +592,7 @@ final class AppsResource extends AbstractResource
      */
     public function setN8nAdminEmail(string $websiteId, N8nAdminEmailBody $n8nAdminEmailBody): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/n8n/admin_email", [], $n8nAdminEmailBody);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/n8n/admin_email", [], $n8nAdminEmailBody);
 
         return $response->isSuccess;
     }
@@ -612,7 +612,7 @@ final class AppsResource extends AbstractResource
      */
     public function setN8nAdminPassword(string $websiteId, N8nAdminPasswordBody $n8nAdminPasswordBody): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/n8n/admin_password", [], $n8nAdminPasswordBody);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/n8n/admin_password", [], $n8nAdminPasswordBody);
 
         return $response->isSuccess;
     }

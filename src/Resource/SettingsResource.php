@@ -434,7 +434,7 @@ final class SettingsResource extends AbstractResource
      */
     public function getSetting(string $name): ?Setting
     {
-        $response = $this->client->request(HttpMethod::GET, "/settings/{$name}");
+        $response = $this->client->request(HttpMethod::GET, "/settings/{$this->segment($name)}");
 
         return \is_array($response->decoded) ? Setting::fromArray($response->decoded) : null;
     }
@@ -452,7 +452,7 @@ final class SettingsResource extends AbstractResource
      */
     public function updateSetting(string $name, mixed $body): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/settings/{$name}", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/settings/{$this->segment($name)}", [], $body);
 
         return $response->isSuccess;
     }
@@ -469,7 +469,7 @@ final class SettingsResource extends AbstractResource
      */
     public function deleteSetting(string $name): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/settings/{$name}");
+        $response = $this->client->request(HttpMethod::DELETE, "/settings/{$this->segment($name)}");
 
         return $response->isSuccess;
     }
@@ -509,7 +509,7 @@ final class SettingsResource extends AbstractResource
      */
     public function setGlobalServiceSetting(SettingKind $settingKind, string $settingKey, mixed $body): ?Outcome
     {
-        $response = $this->client->request(HttpMethod::PUT, "/settings/service/{$settingKind->value}/{$settingKey}", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/settings/service/{$settingKind->value}/{$this->segment($settingKey)}", [], $body);
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? Outcome::tryFrom($response->decoded) : null;
     }
@@ -529,7 +529,7 @@ final class SettingsResource extends AbstractResource
      */
     public function deleteGlobalServiceSetting(SettingKind $settingKind, string $settingKey): ?Outcome
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/settings/service/{$settingKind->value}/{$settingKey}");
+        $response = $this->client->request(HttpMethod::DELETE, "/settings/service/{$settingKind->value}/{$this->segment($settingKey)}");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? Outcome::tryFrom($response->decoded) : null;
     }
