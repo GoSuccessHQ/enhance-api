@@ -6,6 +6,7 @@ namespace GoSuccess\Enhance\Tests\Unit;
 
 use GoSuccess\Enhance\Client\Configuration;
 use GoSuccess\Enhance\Contract\HttpClientInterface;
+use GoSuccess\Enhance\DTO\CgroupLimits;
 use GoSuccess\Enhance\DTO\GitDeployInfo;
 use GoSuccess\Enhance\DTO\ListedPersistentApp;
 use GoSuccess\Enhance\DTO\LoginCreds;
@@ -17,6 +18,7 @@ use GoSuccess\Enhance\DTO\ResourceSample;
 use GoSuccess\Enhance\DTO\ResourceSampleIoDevice;
 use GoSuccess\Enhance\DTO\UnsetType;
 use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
+use GoSuccess\Enhance\DTO\UpdatePlan;
 use GoSuccess\Enhance\DTO\WebsiteGithubConnection;
 use GoSuccess\Enhance\DTO\WebsiteResourceUsageFullListing;
 use GoSuccess\Enhance\Enhance;
@@ -133,6 +135,33 @@ final class ResourceRequestTest extends TestCase
 
         self::assertSame(['orgId' => 'org'], $client->calls[0]['query']);
         self::assertSame(['orgId' => 'other'], $client->calls[1]['query']);
+    }
+
+    public function testLimitsReadOrSetAsNullAreSent(): void
+    {
+        $limits = CgroupLimits::fromArray(['nproc' => null, 'memoryLimit' => 1024, 'virtualCpus' => 2]);
+        $limits->memoryLimit = 2048;
+        $limits->virtualCpus = null;
+
+        $client = new SpyHttpClient(new Response(200, null, ''));
+        $update = new UpdatePlan();
+        $update->cgroupLimits = $limits;
+        new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), $client)->plans->updatePlan(1, $update);
+
+        self::assertSame(
+            '{"cgroupLimits":{"nproc":null,"memoryLimit":2048,"virtualCpus":null}}',
+            json_encode($client->calls[0]['body']),
+            'iops and ioBandwidth were never set',
+        );
+    }
+
+    public function testLimitsThatWereNeverSetAreLeftOut(): void
+    {
+        $limits = new CgroupLimits();
+        $limits->iops = null;
+        $limits->iops = 5;
+
+        self::assertSame('{"iops":5}', json_encode($limits));
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void
