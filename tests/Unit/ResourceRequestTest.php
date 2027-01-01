@@ -22,6 +22,7 @@ use GoSuccess\Enhance\Enum\GitDeployState;
 use GoSuccess\Enhance\Enum\GitDeployTrigger;
 use GoSuccess\Enhance\Enum\HttpMethod;
 use GoSuccess\Enhance\Enum\PhpVersion;
+use GoSuccess\Enhance\Enum\ServerRole;
 use GoSuccess\Enhance\Enum\WebsiteKind;
 use GoSuccess\Enhance\Http\Response;
 use GoSuccess\Enhance\Resource\PlansResource;
@@ -91,6 +92,19 @@ final class ResourceRequestTest extends TestCase
         self::assertSame('https://example.test/sso', $enhance->wordpress->getWordpressUserSsoUrl('site', 'app', 1, true));
         self::assertSame('https://example.test/sso', $enhance->mysql->getPhpMyAdminSSOUrl('site', 'db', true));
         self::assertSame('https://example.test/sso', $enhance->mysql->getPhpMyAdminWebsiteSSOUrl('site', true));
+    }
+
+    public function testWebsiteFiltersAreCommaSeparated(): void
+    {
+        $client = new SpyHttpClient(new Response(200, ['items' => [], 'total' => 0], ''));
+        $websites = new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), $client)->websites;
+        $websites->getWebsites(roles: [ServerRole::Application, ServerRole::Email], servers: ['s1', 's2']);
+        $websites->getWebsites(roles: [], servers: ['s1']);
+
+        self::assertSame('application,email', $client->calls[0]['query']['roles']);
+        self::assertSame('s1,s2', $client->calls[0]['query']['servers']);
+        self::assertNull($client->calls[1]['query']['roles']);
+        self::assertSame('s1', $client->calls[1]['query']['servers']);
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void

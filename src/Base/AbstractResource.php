@@ -59,4 +59,22 @@ abstract class AbstractResource
             '%2B' => '+', '%2C' => ',', '%3A' => ':', '%3B' => ';', '%3D' => '=', '%40' => '@',
         ]);
     }
+
+    /**
+     * Join a list for a query parameter that takes one comma-separated value
+     * (OpenAPI "form" style with "explode: false").
+     *
+     * @param array<int, string|\BackedEnum>|null $values
+     */
+    protected function commaSeparated(?array $values): ?string
+    {
+        if ($values === null || $values === []) {
+            return null;
+        }
+
+        return implode(',', array_map(
+            static fn (string|\BackedEnum $value): string => $value instanceof \BackedEnum ? (string)$value->value : $value,
+            $values,
+        ));
+    }
 }

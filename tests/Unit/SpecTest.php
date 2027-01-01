@@ -106,6 +106,10 @@ final class SpecTest extends TestCase
         sort($sent);
         self::assertSame($expected, $sent, "Query keys {$operationId} sends");
 
+        foreach ($operation['commaSeparated'] as $name) {
+            self::assertStringContainsString("'{$name}' => \$this->commaSeparated(", self::source($method['function']), "{$operationId} sends {$name} as one comma-separated value");
+        }
+
         $body = $operation['body'];
         self::assertSame($body !== null, $call['body'] !== null, $body === null ? "{$operationId} takes no body" : "{$operationId} takes a body");
 
@@ -285,7 +289,7 @@ final class SpecTest extends TestCase
     }
 
     /**
-     * @return array<string, array{method: string, path: string, query: list<string>, body: array{contentType: string, schema: array<string, mixed>}|null, response: array<string, mixed>|null, rawResponse: bool, redirect: bool}>
+     * @return array<string, array{method: string, path: string, query: list<string>, commaSeparated: list<string>, body: array{contentType: string, schema: array<string, mixed>}|null, response: array<string, mixed>|null, rawResponse: bool, redirect: bool}>
      */
     private static function operationIndex(): array
     {
@@ -300,12 +304,17 @@ final class SpecTest extends TestCase
 
                 $operation = $item[$method];
                 $query = [];
+                $commaSeparated = [];
 
                 foreach ([...$item['parameters'] ?? [], ...$operation['parameters'] ?? []] as $parameter) {
                     $parameter = self::resolve($parameter);
 
                     if ($parameter['in'] === 'query') {
                         $query[] = $parameter['name'];
+
+                        if (($parameter['explode'] ?? true) === false) {
+                            $commaSeparated[] = $parameter['name'];
+                        }
                     }
                 }
 
@@ -334,6 +343,7 @@ final class SpecTest extends TestCase
                     'method' => strtoupper($method),
                     'path' => $path,
                     'query' => array_values(array_unique($query)),
+                    'commaSeparated' => $commaSeparated,
                     'body' => $body,
                     'response' => $success['content']['application/json']['schema'] ?? null,
                     'rawResponse' => ($success['content'] ?? []) !== [] && ! isset($success['content']['application/json']),

@@ -34,13 +34,15 @@ final class ApiClientTest extends TestCase
         yield 'nulls are skipped' => [['a' => null, 'b' => 1], 'b=1'];
         yield 'booleans become true/false' => [['x' => true, 'y' => false], 'x=true&y=false'];
         yield 'enums use their backing value' => [['kind' => PhpVersion::Php84], 'kind=php84'];
-        yield 'arrays repeat the key' => [['roles' => ['a', 'b']], 'roles=a&roles=b'];
+        yield 'arrays repeat the key' => [['kinds' => ['a', 'b']], 'kinds=a&kinds=b'];
         yield 'enum arrays repeat the key' => [
-            ['roles' => [ServerRole::Application, ServerRole::Email]],
-            'roles=application&roles=email',
+            ['kinds' => [ServerRole::Application, ServerRole::Email]],
+            'kinds=application&kinds=email',
         ];
         yield 'an empty array yields nothing' => [['roles' => []], ''];
         yield 'values are encoded' => [['search' => 'a b&c'], 'search=a%20b%26c'];
+        yield 'a comma in a value is encoded' => [['search' => 'a,b'], 'search=a%2Cb'];
+        yield 'commas separate the values of a list' => [['roles' => 'a,b', 'servers' => 'c,d'], 'roles=a,b&servers=c,d'];
         yield 'keys are encoded' => [['a key' => 'v'], 'a%20key=v'];
         yield 'zero is kept' => [['offset' => 0], 'offset=0'];
         yield 'an empty string is kept' => [['search' => ''], 'search='];
