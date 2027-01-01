@@ -31,6 +31,15 @@ use GoSuccess\Enhance\Http\Transport;
 final class ApiClient implements HttpClientInterface
 {
     /**
+     * PUT requests that must not be repeated: a first attempt that was applied
+     * invalidates the password or user name the second one is sent with.
+     */
+    private const array SINGLE_ATTEMPT = [
+        '~^/email-client/password$~',
+        '~/joomla/users/[^/]+/username$~',
+    ];
+
+    /**
      * Query parameters that take a comma-separated list; their commas separate
      * the values and stay unencoded.
      */
@@ -71,7 +80,7 @@ final class ApiClient implements HttpClientInterface
                 return $this->handle($response);
             }
 
-            if ($attempt <= $this->config->maxRetries && $this->shouldRetry($method, $response, $failure)) {
+            if ($attempt <= $this->config->maxRetries && $this->shouldRetry($method, $response, $failure, $endpoint)) {
                 $this->wait($attempt, $response);
 
                 continue;
@@ -273,10 +282,10 @@ final class ApiClient implements HttpClientInterface
      * errors and 5xx responses are only retried for idempotent methods, so that
      * a POST/PATCH that may already have been applied is never repeated.
      */
-    private function shouldRetry(HttpMethod $method, ?Response $response, ?TransportException $failure): bool
+    private function shouldRetry(HttpMethod $method, ?Response $response, ?TransportException $failure, string $endpoint = ''): bool
     {
         if ($failure !== null) {
-            return $this->isIdempotent($method);
+            return $this->isIdempotent($method, $endpoint);
         }
 
         if (! $response instanceof Response) {
@@ -287,11 +296,17 @@ final class ApiClient implements HttpClientInterface
             return $this->config->retryOnRateLimit;
         }
 
-        return $response->statusCode >= 500 && $this->isIdempotent($method);
+        return $response->statusCode >= 500 && $this->isIdempotent($method, $endpoint);
     }
 
-    private function isIdempotent(HttpMethod $method): bool
+    private function isIdempotent(HttpMethod $method, string $endpoint): bool
     {
+        foreach (self::SINGLE_ATTEMPT as $pattern) {
+            if ($method === HttpMethod::PUT && preg_match($pattern, $endpoint) === 1) {
+                return false;
+            }
+        }
+
         return match ($method) {
             HttpMethod::GET, HttpMethod::PUT, HttpMethod::DELETE => true,
             HttpMethod::POST, HttpMethod::PATCH => false,

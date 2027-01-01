@@ -6,13 +6,16 @@ namespace GoSuccess\Enhance\Tests\Unit;
 
 use GoSuccess\Enhance\Client\ApiClient;
 use GoSuccess\Enhance\Client\Configuration;
+use GoSuccess\Enhance\DTO\EmailPasswordUpdate;
 use GoSuccess\Enhance\Enhance;
 use GoSuccess\Enhance\Enum\HttpMethod;
+use GoSuccess\Enhance\Exception\ApiException;
 use GoSuccess\Enhance\Exception\RequestException;
 use GoSuccess\Enhance\Exception\ServerException;
 use GoSuccess\Enhance\Exception\TransportException;
 use GoSuccess\Enhance\Http\RawResponse;
 use GoSuccess\Enhance\Http\Transport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class TransportTest extends TestCase
@@ -88,6 +91,43 @@ final class TransportTest extends TestCase
         }
 
         self::assertCount(1, $this->sent, 'a POST is never repeated');
+    }
+
+    /**
+     * @return iterable<string, array{RawResponse|TransportException, class-string<\Throwable>}>
+     */
+    public static function lostAnswers(): iterable
+    {
+        yield 'transport failure' => [new TransportException('timed out'), TransportException::class];
+        yield 'bad gateway' => [new RawResponse(502, [], ''), ServerException::class];
+    }
+
+    /**
+     * @param class-string<\Throwable> $expected
+     */
+    #[DataProvider('lostAnswers')]
+    public function testACredentialChangeIsNotRepeated(RawResponse|TransportException $answer, string $expected): void
+    {
+        $enhance = new Enhance($this->configuration(1), transport: $this->transport());
+        $calls = [
+            static fn (): bool => $enhance->emailClient->UpdateEmailPassword(new EmailPasswordUpdate(), 'a@example.test', 'old'),
+            static fn (): bool => $enhance->joomla->updateJoomlaUsername('site', 'app', 'admin', 'root'),
+        ];
+
+        foreach ($calls as $call) {
+            $this->sent = [];
+            // The repeated request would be rejected: the old password or user name is gone.
+            $this->answers = [$answer, new RawResponse(401, [], '')];
+
+            try {
+                $call();
+                self::fail('no exception');
+            } catch (ApiException $e) {
+                self::assertInstanceOf($expected, $e);
+            }
+
+            self::assertCount(1, $this->sent);
+        }
     }
 
     public function testEnhanceTakesTheTransport(): void
