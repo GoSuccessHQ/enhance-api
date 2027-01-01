@@ -8,6 +8,7 @@ use BackedEnum;
 use DateTimeImmutable;
 use DateTimeInterface;
 use GoSuccess\Enhance\Attribute\ArrayItemType;
+use GoSuccess\Enhance\Attribute\JsonObject;
 use JsonSerializable;
 use ReflectionNamedType;
 use ReflectionProperty;
@@ -26,7 +27,7 @@ abstract class AbstractDto implements JsonSerializable
     /**
      * Cached property metadata keyed by class name.
      *
-     * @var array<class-string, array<string, array{kind: string, class: class-string|null, itemKind: string|null, itemClass: class-string|null}>>
+     * @var array<class-string, array<string, array{kind: string, class: class-string|null, itemKind: string|null, itemClass: class-string|null, jsonObject: bool}>>
      */
     private static array $metaCache = [];
 
@@ -85,9 +86,10 @@ abstract class AbstractDto implements JsonSerializable
     {
         $out = [];
 
-        foreach (array_keys(self::meta(static::class)) as $name) {
+        foreach (self::meta(static::class) as $name => $meta) {
             if (isset($this->{$name})) {
-                $out[$name] = self::encode($this->{$name});
+                $value = $this->{$name};
+                $out[$name] = $meta['jsonObject'] && $value === [] ? new \stdClass() : self::encode($value);
             } elseif (isset($this->explicitNulls[$name])) {
                 $out[$name] = null;
             }
@@ -225,7 +227,7 @@ abstract class AbstractDto implements JsonSerializable
      * Reflect and cache property metadata for the given class.
      *
      * @param class-string<self> $class
-     * @return array<string, array{kind: string, class: class-string|null, itemKind: string|null, itemClass: class-string|null}>
+     * @return array<string, array{kind: string, class: class-string|null, itemKind: string|null, itemClass: class-string|null, jsonObject: bool}>
      */
     private static function meta(string $class): array
     {
@@ -243,7 +245,13 @@ abstract class AbstractDto implements JsonSerializable
             $type = $property->getType();
             $typeName = $type instanceof ReflectionNamedType ? $type->getName() : 'mixed';
 
-            $entry = ['kind' => 'mixed', 'class' => null, 'itemKind' => null, 'itemClass' => null];
+            $entry = [
+                'kind' => 'mixed',
+                'class' => null,
+                'itemKind' => null,
+                'itemClass' => null,
+                'jsonObject' => $property->getAttributes(JsonObject::class) !== [],
+            ];
 
             if ($typeName === 'array') {
                 $entry['kind'] = 'array';
