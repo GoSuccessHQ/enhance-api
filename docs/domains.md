@@ -80,7 +80,7 @@ Deletes domain's custom vhost file if any
 | `$body` | `mixed` | yes |
 
 ```php
-$result = $enhance->domains->deleteWebsiteDomainVhost('example.com', null);
+$result = $enhance->domains->deleteWebsiteDomainVhost('domain-uuid', ['webserver' => 'nginx']);
 ```
 
 ## getCloudflareApiKeyDomain
