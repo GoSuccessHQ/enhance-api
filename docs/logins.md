@@ -62,7 +62,7 @@ Create a new session for login with a one-time-password
 | `$otp` | `?string` | no |
 
 ```php
-$result = $enhance->logins->createOtpSession();
+$result = $enhance->logins->createOtpSession('one-time-password');
 ```
 
 ## createSession
@@ -152,7 +152,7 @@ use GoSuccess\Enhance\DTO\NewPassword;
 $newPassword = new NewPassword();
 $newPassword->newPassword = 's3cret';
 
-$result = $enhance->logins->finishPasswordRecovery($newPassword);
+$result = $enhance->logins->finishPasswordRecovery($newPassword, 'recovery-secret');
 ```
 
 ## getCustomerLogins
@@ -401,7 +401,7 @@ Validate a password recovery secret
 | `$secret` | `?string` | no |
 
 ```php
-$result = $enhance->logins->validatePasswordRecovery();
+$result = $enhance->logins->validatePasswordRecovery('recovery-secret');
 ```
 
 ## verify2FA

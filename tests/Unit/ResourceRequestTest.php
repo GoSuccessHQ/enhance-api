@@ -9,6 +9,7 @@ use GoSuccess\Enhance\Contract\HttpClientInterface;
 use GoSuccess\Enhance\DTO\GitDeployInfo;
 use GoSuccess\Enhance\DTO\ListedPersistentApp;
 use GoSuccess\Enhance\DTO\LoginCreds;
+use GoSuccess\Enhance\DTO\LoginInfo;
 use GoSuccess\Enhance\DTO\NewResourceUuid;
 use GoSuccess\Enhance\DTO\NewWebsite;
 use GoSuccess\Enhance\DTO\PersistentApp;
@@ -121,6 +122,17 @@ final class ResourceRequestTest extends TestCase
         self::assertNotNull($complete);
         self::assertNull($complete->authMethod);
         self::assertSame([], $complete->memberships);
+    }
+
+    public function testCreateLoginUsesTheConfiguredOrganization(): void
+    {
+        $client = new SpyHttpClient(new Response(201, ['id' => 'uuid-1'], ''));
+        $logins = new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), $client)->logins;
+        $logins->createLogin(new LoginInfo());
+        $logins->createLogin(new LoginInfo(), 'other');
+
+        self::assertSame(['orgId' => 'org'], $client->calls[0]['query']);
+        self::assertSame(['orgId' => 'other'], $client->calls[1]['query']);
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void

@@ -76,14 +76,14 @@ final class LoginsResource extends AbstractResource
      * POST /logins
      *
      * @param LoginInfo $loginInfo
-     * @param string|null $orgId The mandatory organization id to denote in which realm to create the login in. The login will be created in the same realm that the organization is in.
+     * @param string|null $orgId The organization id to denote in which realm to create the login in (defaults to the configured organization). The login will be created in the same realm that the organization is in.
      * @throws \GoSuccess\Enhance\Exception\ApiException
      * @return NewResourceUuid|null
      */
     public function createLogin(LoginInfo $loginInfo, ?string $orgId = null): ?NewResourceUuid
     {
         $query = [
-            'orgId' => $orgId,
+            'orgId' => $this->orgId($orgId),
         ];
         $response = $this->client->request(HttpMethod::POST, '/logins', $query, $loginInfo);
 
