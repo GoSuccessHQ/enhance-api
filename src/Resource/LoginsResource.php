@@ -200,7 +200,7 @@ final class LoginsResource extends AbstractResource
      */
     public function deleteSession(string $sessionId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/login/sessions/{$sessionId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/login/sessions/{$this->segment($sessionId)}");
 
         return $response->isSuccess;
     }
@@ -442,7 +442,7 @@ final class LoginsResource extends AbstractResource
             'sortOrder' => $sortOrder,
             'sortBy' => $sortBy,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/logins", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/logins", $query);
 
         return \is_array($response->decoded) ? LoginsListing::fromArray($response->decoded) : null;
     }
@@ -475,7 +475,7 @@ final class LoginsResource extends AbstractResource
             'sortOrder' => $sortOrder,
             'sortBy' => $sortBy,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/customers/logins", $query);
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/customers/logins", $query);
 
         return \is_array($response->decoded) ? LoginsListing::fromArray($response->decoded) : null;
     }
@@ -495,7 +495,7 @@ final class LoginsResource extends AbstractResource
      */
     public function setCustomerLoginPassword(string $loginId, NewPassword $newPassword): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/logins/{$loginId}/password", [], $newPassword);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/logins/{$this->segment($loginId)}/password", [], $newPassword);
 
         return $response->isSuccess;
     }

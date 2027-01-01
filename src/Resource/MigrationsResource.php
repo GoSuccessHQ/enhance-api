@@ -94,7 +94,7 @@ final class MigrationsResource extends AbstractResource
      */
     public function getMigration(string $migrationId): ?MigrationDetails
     {
-        $response = $this->client->request(HttpMethod::GET, "/migrations/{$migrationId}");
+        $response = $this->client->request(HttpMethod::GET, "/migrations/{$this->segment($migrationId)}");
 
         return \is_array($response->decoded) ? MigrationDetails::fromArray($response->decoded) : null;
     }
@@ -113,7 +113,7 @@ final class MigrationsResource extends AbstractResource
      */
     public function getMigrationLog(string $migrationId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/migrations/{$migrationId}/log");
+        $response = $this->client->request(HttpMethod::GET, "/migrations/{$this->segment($migrationId)}/log");
 
         return array_map(static fn (array $item): MigrationLog => MigrationLog::fromArray($item), (array)($response->decoded ?? []));
     }

@@ -74,7 +74,7 @@ final class DnsResource extends AbstractResource
      */
     public function updateDefaultDnsRecord(string $recordId, UpdateDefaultDnsRecord $updateDefaultDnsRecord): bool
     {
-        $response = $this->client->request(HttpMethod::PATCH, "/v2/settings/dns/default-records/{$recordId}", [], $updateDefaultDnsRecord);
+        $response = $this->client->request(HttpMethod::PATCH, "/v2/settings/dns/default-records/{$this->segment($recordId)}", [], $updateDefaultDnsRecord);
 
         return $response->isSuccess;
     }
@@ -93,7 +93,7 @@ final class DnsResource extends AbstractResource
      */
     public function deleteDefaultDnsRecord(string $recordId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/settings/dns/default-records/{$recordId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/settings/dns/default-records/{$this->segment($recordId)}");
 
         return $response->isSuccess;
     }
@@ -116,7 +116,7 @@ final class DnsResource extends AbstractResource
     public function getWebsiteDomainDnsZone(string $websiteId, string $domainId, ?string $orgId = null): ?DnsZone
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone");
 
         return \is_array($response->decoded) ? DnsZone::fromArray($response->decoded) : null;
     }
@@ -144,7 +144,7 @@ final class DnsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone", [], $updateDnsZone);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone", [], $updateDnsZone);
 
         return $response->isSuccess;
     }
@@ -172,7 +172,7 @@ final class DnsResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone/records", [], $newDnsRecord);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone/records", [], $newDnsRecord);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -202,7 +202,7 @@ final class DnsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone/records/{$recordId}", [], $updateDnsRecord);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone/records/{$this->segment($recordId)}", [], $updateDnsRecord);
 
         return $response->isSuccess;
     }
@@ -230,7 +230,7 @@ final class DnsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone/records/{$recordId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone/records/{$this->segment($recordId)}");
 
         return $response->isSuccess;
     }
@@ -252,7 +252,7 @@ final class DnsResource extends AbstractResource
     public function enableDomainDnsSec(string $websiteId, string $domainId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone/dnssec");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone/dnssec");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -274,7 +274,7 @@ final class DnsResource extends AbstractResource
     public function disableDomainDnsSec(string $websiteId, string $domainId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-zone/dnssec");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-zone/dnssec");
 
         return $response->isSuccess;
     }

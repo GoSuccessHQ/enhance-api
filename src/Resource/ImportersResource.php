@@ -40,7 +40,7 @@ final class ImportersResource extends AbstractResource
     public function listImportServerSettings(?string $orgId = null): ?ImportServerSettingsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/import/server/settings");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/import/server/settings");
 
         return \is_array($response->decoded) ? ImportServerSettingsFullListing::fromArray($response->decoded) : null;
     }
@@ -63,7 +63,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/import/server/settings", [], $newImportServerSettings);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/import/server/settings", [], $newImportServerSettings);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -87,7 +87,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?ImportServerDomainsFullListing {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/import/server/{$serverId}/pull-domains");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/pull-domains");
 
         return \is_array($response->decoded) ? ImportServerDomainsFullListing::fromArray($response->decoded) : null;
     }
@@ -127,7 +127,7 @@ final class ImportersResource extends AbstractResource
             'searchDomain' => $searchDomain,
             'sortBy' => $sortBy,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/import/server/{$serverId}/cached-domains", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/cached-domains", $query);
 
         return \is_array($response->decoded) ? ImportServerDomainsListing::fromArray($response->decoded) : null;
     }
@@ -153,7 +153,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/import/plesk-server/{$serverId}/domain", [], $transferPleskDomainReqBody);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/import/plesk-server/{$this->segment($serverId)}/domain", [], $transferPleskDomainReqBody);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -181,7 +181,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/import/server/{$serverId}/account/{$userId}", [], $transferUserAccountReqBody);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/account/{$this->segment($userId)}", [], $transferUserAccountReqBody);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -203,7 +203,7 @@ final class ImportersResource extends AbstractResource
     public function getImportServerSettings(string $serverId, ?string $orgId = null): ?ImportServerSettings
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/import/server/{$serverId}/settings");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/settings");
 
         return \is_array($response->decoded) ? ImportServerSettings::fromArray($response->decoded) : null;
     }
@@ -228,7 +228,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/import/server/{$serverId}/settings", [], $updateImportServerSettings);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/settings", [], $updateImportServerSettings);
 
         return $response->isSuccess;
     }
@@ -249,7 +249,7 @@ final class ImportersResource extends AbstractResource
     public function deleteImportServerSettings(string $serverId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/import/server/{$serverId}/settings");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/import/server/{$this->segment($serverId)}/settings");
 
         return $response->isSuccess;
     }
@@ -270,7 +270,7 @@ final class ImportersResource extends AbstractResource
     public function getImportMigrationLog(string $importMigrationId, ?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/import/{$importMigrationId}/log");
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}/log");
 
         return array_map(static fn (array $item): ImportMigrationLogEntry => ImportMigrationLogEntry::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -289,7 +289,7 @@ final class ImportersResource extends AbstractResource
     public function getImportMigration(string $importMigrationId, ?string $orgId = null): ?ImportMigrationEntry
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/import/{$importMigrationId}");
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}");
 
         return \is_array($response->decoded) ? ImportMigrationEntry::fromArray($response->decoded) : null;
     }
@@ -314,7 +314,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$orgId}/import/{$importMigrationId}", [], $importerMigrationReqBody);
+        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}", [], $importerMigrationReqBody);
 
         return $response->isSuccess;
     }
@@ -335,7 +335,7 @@ final class ImportersResource extends AbstractResource
     public function deleteImportMigration(string $importMigrationId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/orgs/{$orgId}/import/{$importMigrationId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}");
 
         return $response->isSuccess;
     }
@@ -367,7 +367,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?ResourceCheckError {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$orgId}/import/{$importMigrationId}/resource", [], $importerMigrationReqBody);
+        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}/resource", [], $importerMigrationReqBody);
 
         return \is_array($response->decoded) ? ResourceCheckError::fromArray($response->decoded) : null;
     }
@@ -391,7 +391,7 @@ final class ImportersResource extends AbstractResource
     public function getImportMigrationData(string $importMigrationId, ?string $orgId = null): ?ImporterAnalyzedData
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/import/{$importMigrationId}/analyze");
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}/analyze");
 
         return \is_array($response->decoded) ? ImporterAnalyzedData::fromArray($response->decoded) : null;
     }
@@ -416,7 +416,7 @@ final class ImportersResource extends AbstractResource
     public function analyzeImportMigration(string $importMigrationId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$orgId}/import/{$importMigrationId}/analyze");
+        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$this->segment($orgId)}/import/{$this->segment($importMigrationId)}/analyze");
 
         return $response->isSuccess;
     }
@@ -444,7 +444,7 @@ final class ImportersResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$orgId}/import/upload/{$importMigrationKind}", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::POST, "/v2/orgs/{$this->segment($orgId)}/import/upload/{$this->segment($importMigrationKind)}", [], $formData, 'multipart/form-data');
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -462,7 +462,7 @@ final class ImportersResource extends AbstractResource
     public function getImportMigrations(?string $orgId = null): ?ImportMigrationFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/import");
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/import");
 
         return \is_array($response->decoded) ? ImportMigrationFullListing::fromArray($response->decoded) : null;
     }

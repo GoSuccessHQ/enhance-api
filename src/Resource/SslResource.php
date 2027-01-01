@@ -29,7 +29,7 @@ final class SslResource extends AbstractResource
      */
     public function getWebsiteDomainSslCert(string $domainId): ?DomainSslCertWithData
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/ssl");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/ssl");
 
         return \is_array($response->decoded) ? DomainSslCertWithData::fromArray($response->decoded) : null;
     }
@@ -50,7 +50,7 @@ final class SslResource extends AbstractResource
      */
     public function uploadWebsiteDomainSslCert(string $domainId, SslCert $sslCert): ?NewSslCert
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/ssl", [], $sslCert);
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/ssl", [], $sslCert);
 
         return \is_array($response->decoded) ? NewSslCert::fromArray($response->decoded) : null;
     }
@@ -69,7 +69,7 @@ final class SslResource extends AbstractResource
      */
     public function getWebsiteMailDomainSslCert(string $domainId): ?DomainSslCertWithData
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/mail_ssl");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/mail_ssl");
 
         return \is_array($response->decoded) ? DomainSslCertWithData::fromArray($response->decoded) : null;
     }
@@ -87,7 +87,7 @@ final class SslResource extends AbstractResource
      */
     public function uploadWebsiteMailDomainSslCert(string $domainId, SslCert $sslCert): ?NewSslCert
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/mail_ssl", [], $sslCert);
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/mail_ssl", [], $sslCert);
 
         return \is_array($response->decoded) ? NewSslCert::fromArray($response->decoded) : null;
     }
@@ -105,7 +105,7 @@ final class SslResource extends AbstractResource
      */
     public function setWebsiteDomainForceSsl(string $domainId, ?bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$domainId}/ssl/force_ssl", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$this->segment($domainId)}/ssl/force_ssl", [], $value);
 
         return $response->isSuccess;
     }

@@ -30,7 +30,7 @@ final class JoomlaResource extends AbstractResource
     public function getJoomlaInfo(string $websiteId, string $appId, ?string $orgId = null): ?JoomlaInfo
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/info");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/info");
 
         return \is_array($response->decoded) ? JoomlaInfo::fromArray($response->decoded) : null;
     }
@@ -50,7 +50,7 @@ final class JoomlaResource extends AbstractResource
     public function getJoomlaUsers(string $websiteId, string $appId, ?string $orgId = null): ?JoomlaUsersFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users");
 
         return \is_array($response->decoded) ? JoomlaUsersFullListing::fromArray($response->decoded) : null;
     }
@@ -77,7 +77,7 @@ final class JoomlaResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users", [], $newJoomlaUser);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users", [], $newJoomlaUser);
 
         return $response->isSuccess;
     }
@@ -98,7 +98,7 @@ final class JoomlaResource extends AbstractResource
     public function deleteJoomlaUser(string $websiteId, string $appId, string $username, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users/{$username}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users/{$this->segment($username)}");
 
         return $response->isSuccess;
     }
@@ -125,7 +125,7 @@ final class JoomlaResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users/{$username}/password", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users/{$this->segment($username)}/password", [], $value);
 
         return $response->isSuccess;
     }
@@ -152,7 +152,7 @@ final class JoomlaResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users/{$username}/username", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users/{$this->segment($username)}/username", [], $value);
 
         return $response->isSuccess;
     }
@@ -179,7 +179,7 @@ final class JoomlaResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/apps/{$appId}/joomla/users/{$username}/email", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/apps/{$this->segment($appId)}/joomla/users/{$this->segment($username)}/email", [], $value);
 
         return $response->isSuccess;
     }

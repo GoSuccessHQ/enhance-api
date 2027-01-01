@@ -31,7 +31,7 @@ final class TagsResource extends AbstractResource
     public function getTags(?string $orgId = null): ?TagsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/tags");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/tags");
 
         return \is_array($response->decoded) ? TagsFullListing::fromArray($response->decoded) : null;
     }
@@ -53,7 +53,7 @@ final class TagsResource extends AbstractResource
     public function createTag(NewTag $newTag, ?string $orgId = null): ?NewResourceId
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/tags", [], $newTag);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/tags", [], $newTag);
 
         return \is_array($response->decoded) ? NewResourceId::fromArray($response->decoded) : null;
     }

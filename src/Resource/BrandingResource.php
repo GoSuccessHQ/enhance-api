@@ -56,7 +56,7 @@ final class BrandingResource extends AbstractResource
     public function getBrandingSettings(?string $orgId = null): ?SettingsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/branding/settings");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/branding/settings");
 
         return \is_array($response->decoded) ? SettingsFullListing::fromArray($response->decoded) : null;
     }
@@ -75,7 +75,7 @@ final class BrandingResource extends AbstractResource
     public function createBrandingSettings(?array $items, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/branding/settings", [], $items);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/branding/settings", [], $items);
 
         return $response->isSuccess;
     }
@@ -94,7 +94,7 @@ final class BrandingResource extends AbstractResource
     public function getBrandingSetting(string $name, ?string $orgId = null): ?Setting
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/branding/settings/{$name}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/branding/settings/{$this->segment($name)}");
 
         return \is_array($response->decoded) ? Setting::fromArray($response->decoded) : null;
     }
@@ -114,7 +114,7 @@ final class BrandingResource extends AbstractResource
     public function updateBrandingSetting(string $name, ?string $value, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/settings/{$name}", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/settings/{$this->segment($name)}", [], $value);
 
         return $response->isSuccess;
     }
@@ -133,7 +133,7 @@ final class BrandingResource extends AbstractResource
     public function deleteBrandingSetting(string $name, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/settings/{$name}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/settings/{$this->segment($name)}");
 
         return $response->isSuccess;
     }
@@ -156,7 +156,7 @@ final class BrandingResource extends AbstractResource
     public function setBrandLogo(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/logo", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/logo", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -177,7 +177,7 @@ final class BrandingResource extends AbstractResource
     public function deleteBrandLogo(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/logo");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/logo");
 
         return $response->isSuccess;
     }
@@ -199,7 +199,7 @@ final class BrandingResource extends AbstractResource
     public function setBrandInverseLogo(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/inverse-logo", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/inverse-logo", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -220,7 +220,7 @@ final class BrandingResource extends AbstractResource
     public function deleteInverseBrandLogo(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/inverse-logo");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/inverse-logo");
 
         return $response->isSuccess;
     }
@@ -241,7 +241,7 @@ final class BrandingResource extends AbstractResource
     public function setBrandInverseIcon(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/inverse-icon", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/inverse-icon", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -262,7 +262,7 @@ final class BrandingResource extends AbstractResource
     public function deleteBrandInverseIcon(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/inverse-icon");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/inverse-icon");
 
         return $response->isSuccess;
     }
@@ -285,7 +285,7 @@ final class BrandingResource extends AbstractResource
     public function setBrandLoginImage(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/login-image", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/login-image", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -306,7 +306,7 @@ final class BrandingResource extends AbstractResource
     public function deleteBrandLoginImage(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/login-image");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/login-image");
 
         return $response->isSuccess;
     }
@@ -329,7 +329,7 @@ final class BrandingResource extends AbstractResource
     public function setBrandFavicon(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/branding/favicon", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/branding/favicon", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -350,7 +350,7 @@ final class BrandingResource extends AbstractResource
     public function deleteBrandFavicon(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/branding/favicon");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/branding/favicon");
 
         return $response->isSuccess;
     }
@@ -369,7 +369,7 @@ final class BrandingResource extends AbstractResource
     public function createNameServerDomain(NewDomain $newDomain, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/name-servers", [], $newDomain);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/name-servers", [], $newDomain);
 
         return $response->isSuccess;
     }
@@ -389,7 +389,7 @@ final class BrandingResource extends AbstractResource
     public function updateNameServerDomain(string $domain, NewDomain $newDomain, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/name-servers/{$domain}", [], $newDomain);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/name-servers/{$this->segment($domain)}", [], $newDomain);
 
         return $response->isSuccess;
     }
@@ -408,7 +408,7 @@ final class BrandingResource extends AbstractResource
     public function deleteNameServerDomain(string $domain, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/name-servers/{$domain}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/name-servers/{$this->segment($domain)}");
 
         return $response->isSuccess;
     }
@@ -426,7 +426,7 @@ final class BrandingResource extends AbstractResource
     public function getStagingDomain(?string $orgId = null): ?StagingDomain
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/staging-domain");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/staging-domain");
 
         return \is_array($response->decoded) ? StagingDomain::fromArray($response->decoded) : null;
     }
@@ -445,7 +445,7 @@ final class BrandingResource extends AbstractResource
     public function setStagingDomain(StagingDomain $stagingDomain, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/staging-domain", [], $stagingDomain);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/staging-domain", [], $stagingDomain);
 
         return $response->isSuccess;
     }

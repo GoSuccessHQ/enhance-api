@@ -33,7 +33,7 @@ final class FtpResource extends AbstractResource
     public function getFtpUsers(string $websiteId, ?string $orgId = null): ?FtpUsersFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/ftp/users");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ftp/users");
 
         return \is_array($response->decoded) ? FtpUsersFullListing::fromArray($response->decoded) : null;
     }
@@ -64,7 +64,7 @@ final class FtpResource extends AbstractResource
         $query = [
             'createHome' => $createHome,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/ftp/users", $query, $newFtpUser);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ftp/users", $query, $newFtpUser);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -92,7 +92,7 @@ final class FtpResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/ftp/users/{$username}", [], $ftpUserUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ftp/users/{$this->segment($username)}", [], $ftpUserUpdate);
 
         return $response->isSuccess;
     }
@@ -123,7 +123,7 @@ final class FtpResource extends AbstractResource
         $query = [
             'deleteHome' => $deleteHome,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/ftp/users/{$username}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ftp/users/{$this->segment($username)}", $query);
 
         return $response->isSuccess;
     }

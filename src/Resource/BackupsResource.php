@@ -39,7 +39,7 @@ final class BackupsResource extends AbstractResource
     public function getWebsiteBackups(string $websiteId, ?string $orgId = null): ?BackupsFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/backups");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups");
 
         return \is_array($response->decoded) ? BackupsFullListing::fromArray($response->decoded) : null;
     }
@@ -75,7 +75,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'includeEmails' => $includeEmails,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/backups", $query, $backupOptions);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups", $query, $backupOptions);
 
         return \is_array($response->decoded) ? Backup::fromArray($response->decoded) : null;
     }
@@ -98,7 +98,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'backupDownloadKind' => $backupDownloadKind,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/backup/download", $query);
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/backup/download", $query);
 
         return $response->rawBody;
     }
@@ -129,7 +129,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'storageKind' => $storageKind,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/backups/{$backupId}", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups/{$backupId}", $query);
 
         return \is_array($response->decoded) ? BackupDetailed::fromArray($response->decoded) : null;
     }
@@ -163,7 +163,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'storageKind' => $storageKind,
         ];
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/backups/{$backupId}", $query, $backupRestoreOptions);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups/{$backupId}", $query, $backupRestoreOptions);
 
         return $response->isSuccess;
     }
@@ -195,7 +195,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'storageKind' => $storageKind,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/backups/{$backupId}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups/{$backupId}", $query);
 
         return $response->isSuccess;
     }
@@ -218,7 +218,7 @@ final class BackupsResource extends AbstractResource
     public function getWebsiteRestoreStatus(string $websiteId, int $backupId, ?string $orgId = null): ?RestoreDetailed
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/backups/{$backupId}/restore_status");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups/{$backupId}/restore_status");
 
         return \is_array($response->decoded) ? RestoreDetailed::fromArray($response->decoded) : null;
     }
@@ -248,7 +248,7 @@ final class BackupsResource extends AbstractResource
         $query = [
             'offset' => $offset,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/backups/{$backupId}/directory_tree", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/backups/{$backupId}/directory_tree", $query);
 
         return array_map(static fn (array $item): DirectoryTreeNode => DirectoryTreeNode::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -286,7 +286,7 @@ final class BackupsResource extends AbstractResource
      */
     public function restoreHardDeletedBackup(string $serverId, string $websiteId): ?string
     {
-        $response = $this->client->request(HttpMethod::PUT, "/backups/{$serverId}/{$websiteId}");
+        $response = $this->client->request(HttpMethod::PUT, "/backups/{$this->segment($serverId)}/{$this->segment($websiteId)}");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -304,7 +304,7 @@ final class BackupsResource extends AbstractResource
      */
     public function deleteAllWebsiteBackups(string $serverId, string $websiteId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/backups/{$serverId}/{$websiteId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/backups/{$this->segment($serverId)}/{$this->segment($websiteId)}");
 
         return $response->isSuccess;
     }
@@ -321,7 +321,7 @@ final class BackupsResource extends AbstractResource
      */
     public function getWebsiteRestoreLog(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/backups/{$websiteId}/restore/log");
+        $response = $this->client->request(HttpMethod::GET, "/backups/{$this->segment($websiteId)}/restore/log");
 
         return (array)($response->decoded ?? []);
     }

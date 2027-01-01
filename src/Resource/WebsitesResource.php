@@ -123,7 +123,7 @@ final class WebsitesResource extends AbstractResource
             'showDeleted' => $showDeleted,
             'showAliases' => $showAliases,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites", $query);
 
         return \is_array($response->decoded) ? WebsitesListing::fromArray($response->decoded) : null;
     }
@@ -155,7 +155,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'kind' => $kind,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites", $query, $newWebsite);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites", $query, $newWebsite);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -176,7 +176,7 @@ final class WebsitesResource extends AbstractResource
     public function deleteWebsites(UuidListing $uuidListing, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites", [], $uuidListing);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites", [], $uuidListing);
 
         return $response->isSuccess;
     }
@@ -196,7 +196,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteClones(?string $orgId = null): ?WebsiteCloneFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/clone");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/clone");
 
         return \is_array($response->decoded) ? WebsiteCloneFullListing::fromArray($response->decoded) : null;
     }
@@ -218,7 +218,7 @@ final class WebsitesResource extends AbstractResource
     public function cloneWebsite(WebsiteCloneRequest $websiteCloneRequest, ?string $orgId = null): ?NewResourceUuid
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/clone", [], $websiteCloneRequest);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/clone", [], $websiteCloneRequest);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -239,7 +239,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteClone(string $cloneId, ?string $orgId = null): ?WebsiteCloneResponse
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/clone/{$cloneId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/clone/{$this->segment($cloneId)}");
 
         return \is_array($response->decoded) ? WebsiteCloneResponse::fromArray($response->decoded) : null;
     }
@@ -260,7 +260,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteCloneLog(string $cloneId, ?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/clone/{$cloneId}/log");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/clone/{$this->segment($cloneId)}/log");
 
         return array_map(static fn (array $item): WebsiteCloneLogEntry => WebsiteCloneLogEntry::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -282,7 +282,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsite(string $websiteId, ?string $orgId = null): ?Website
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}");
 
         return \is_array($response->decoded) ? Website::fromArray($response->decoded) : null;
     }
@@ -309,7 +309,7 @@ final class WebsitesResource extends AbstractResource
     public function updateWebsite(string $websiteId, UpdateWebsite $updateWebsite, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}", [], $updateWebsite);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}", [], $updateWebsite);
 
         return $response->isSuccess;
     }
@@ -336,7 +336,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'force' => $force,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}", $query);
 
         return $response->isSuccess;
     }
@@ -358,7 +358,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteBackupStatus(string $websiteId, ?string $orgId = null): ?BackupStatus
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/status/backup");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/status/backup");
 
         return \is_array($response->decoded) ? BackupStatus::fromArray($response->decoded) : null;
     }
@@ -381,7 +381,7 @@ final class WebsitesResource extends AbstractResource
     public function pushWebsiteLive(string $websiteId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/push-live");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/push-live");
 
         return $response->isSuccess;
     }
@@ -403,7 +403,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteSetting(string $websiteId, SettingKind $settingKind, ?string $orgId = null): mixed
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/settings/{$settingKind->value}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/settings/{$settingKind->value}");
 
         return $response->decoded;
     }
@@ -432,7 +432,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/settings/{$settingKind->value}/{$settingKey}", [], $body);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/settings/{$settingKind->value}/{$this->segment($settingKey)}", [], $body);
 
         return $response->isSuccess;
     }
@@ -459,7 +459,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/settings/{$settingKind->value}/{$settingKey}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/settings/{$settingKind->value}/{$this->segment($settingKey)}");
 
         return $response->isSuccess;
     }
@@ -486,7 +486,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): ?ValidationResult {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/validate-operation", [], $websiteOperationValidation);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/validate-operation", [], $websiteOperationValidation);
 
         return \is_array($response->decoded) ? ValidationResult::fromArray($response->decoded) : null;
     }
@@ -510,7 +510,7 @@ final class WebsitesResource extends AbstractResource
     public function getSiteAccessToken(string $websiteId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/access-tokens");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/access-tokens");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -535,7 +535,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteHtaccessRewrites(string $websiteId, ?string $orgId = null): ?RewriteChainFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/htaccess");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/htaccess");
 
         return \is_array($response->decoded) ? RewriteChainFullListing::fromArray($response->decoded) : null;
     }
@@ -561,7 +561,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/htaccess", [], $updateRewriteChainFullListing);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/htaccess", [], $updateRewriteChainFullListing);
 
         return $response->isSuccess;
     }
@@ -584,7 +584,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteHtaccessIpsRule(string $websiteId, ?string $orgId = null): ?RequireIpsRule
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/htaccess/ips");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/htaccess/ips");
 
         return \is_array($response->decoded) ? RequireIpsRule::fromArray($response->decoded) : null;
     }
@@ -611,7 +611,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/htaccess/ips", [], $requireIpsRule);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/htaccess/ips", [], $requireIpsRule);
 
         return $response->isSuccess;
     }
@@ -632,7 +632,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteServerDomains(string $websiteId, ?string $orgId = null): ?WebsiteServerDomains
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/server_domains");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/server_domains");
 
         return \is_array($response->decoded) ? WebsiteServerDomains::fromArray($response->decoded) : null;
     }
@@ -654,7 +654,7 @@ final class WebsitesResource extends AbstractResource
     public function createPreviewDomain(string $websiteId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/preview");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/preview");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -673,7 +673,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteCgroupLimits(string $websiteId, ?string $orgId = null): ?CgroupLimits
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/cgroup_limits");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/cgroup_limits");
 
         return \is_array($response->decoded) ? CgroupLimits::fromArray($response->decoded) : null;
     }
@@ -696,7 +696,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/cgroup_limits", [], $setCgroupLimits);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/cgroup_limits", [], $setCgroupLimits);
 
         return $response->isSuccess;
     }
@@ -715,7 +715,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteContainerIp(string $websiteId): ?ContainerIpInfo
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/container_ip");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/container_ip");
 
         return \is_array($response->decoded) ? ContainerIpInfo::fromArray($response->decoded) : null;
     }
@@ -734,7 +734,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteLsphpSettings(string $websiteId): ?LsphpSettings
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/lsphp_settings");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/lsphp_settings");
 
         return \is_array($response->decoded) ? LsphpSettings::fromArray($response->decoded) : null;
     }
@@ -754,7 +754,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setWebsiteLsphpSettings(string $websiteId, LsphpSettings $lsphpSettings): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/lsphp_settings", [], $lsphpSettings);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/lsphp_settings", [], $lsphpSettings);
 
         return $response->isSuccess;
     }
@@ -771,7 +771,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteBackupsDisabledStatus(string $websiteId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/backups_disabled");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/backups_disabled");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -791,7 +791,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setWebsiteBackupsDisabledStatus(string $websiteId, ?bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/backups_disabled", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/backups_disabled", [], $value);
 
         return $response->isSuccess;
     }
@@ -810,7 +810,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteFsQuotaLimits(string $websiteId, ?string $orgId = null): ?FsQuotaInfo
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/fs_quota_limits");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/fs_quota_limits");
 
         return \is_array($response->decoded) ? FsQuotaInfo::fromArray($response->decoded) : null;
     }
@@ -833,7 +833,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/fs_quota_limits", [], $fsQuotaLimit);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/fs_quota_limits", [], $fsQuotaLimit);
 
         return $response->isSuccess;
     }
@@ -861,7 +861,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'withSsl' => $withSsl,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains", $query);
 
         return \is_array($response->decoded) ? DomainMappingsFullListing::fromArray($response->decoded) : null;
     }
@@ -886,7 +886,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): ?NewResourceUuid {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/domains", [], $newMappedDomain);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains", [], $newMappedDomain);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -911,7 +911,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): ?DomainMapping {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}");
 
         return \is_array($response->decoded) ? DomainMapping::fromArray($response->decoded) : null;
     }
@@ -939,7 +939,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}", [], $domainMappingUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}", [], $domainMappingUpdate);
 
         return $response->isSuccess;
     }
@@ -962,7 +962,7 @@ final class WebsitesResource extends AbstractResource
     public function deleteWebsiteDomainMapping(string $websiteId, string $domainId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}");
 
         return $response->isSuccess;
     }
@@ -987,7 +987,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): ?DnsStatus {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-status");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-status");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? DnsStatus::tryFrom($response->decoded) : null;
     }
@@ -1012,7 +1012,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/domains/primary", [], $newPrimaryDomainMapping);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/primary", [], $newPrimaryDomainMapping);
 
         return $response->isSuccess;
     }
@@ -1043,7 +1043,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'resolveDepth' => $resolveDepth,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/dns-query", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/dns-query", $query);
 
         return \is_array($response->decoded) ? DnsQueryOutcome::fromArray($response->decoded) : null;
     }
@@ -1063,7 +1063,7 @@ final class WebsitesResource extends AbstractResource
     public function takeScreenshot(string $websiteId, string $domainId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/screenshot/take");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/screenshot/take");
 
         return $response->isSuccess;
     }
@@ -1085,7 +1085,7 @@ final class WebsitesResource extends AbstractResource
     public function getScreenshotTimestamp(string $websiteId, string $domainId, ?string $orgId = null): ?UnixTimestamp
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/domains/{$domainId}/screenshot/timestamp");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/domains/{$this->segment($domainId)}/screenshot/timestamp");
 
         return \is_array($response->decoded) ? UnixTimestamp::fromArray($response->decoded) : null;
     }
@@ -1113,7 +1113,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'sanitize' => $sanitize,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/ssh/keys", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ssh/keys", $query);
 
         return \is_array($response->decoded) ? SshKeyFullListing::fromArray($response->decoded) : null;
     }
@@ -1143,7 +1143,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'sanitize' => $sanitize,
         ];
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/ssh/keys", $query, $newSshKey);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ssh/keys", $query, $newSshKey);
 
         return \is_array($response->decoded) ? NewSshKeyId::fromArray($response->decoded) : null;
     }
@@ -1170,7 +1170,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/ssh/keys/{$keyId}", [], $sshKeyUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ssh/keys/{$this->segment($keyId)}", [], $sshKeyUpdate);
 
         return $response->isSuccess;
     }
@@ -1192,7 +1192,7 @@ final class WebsitesResource extends AbstractResource
     public function unauthorizeWebsiteSshKey(string $websiteId, string $keyId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/ssh/keys/{$keyId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ssh/keys/{$this->segment($keyId)}");
 
         return $response->isSuccess;
     }
@@ -1217,7 +1217,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/ssh/password", [], $newPassword);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/ssh/password", [], $newPassword);
 
         return $response->isSuccess;
     }
@@ -1239,7 +1239,7 @@ final class WebsitesResource extends AbstractResource
     public function getUserCrontab(string $websiteId, ?string $orgId = null): ?CrontabFullListing
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/crontab");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/crontab");
 
         return \is_array($response->decoded) ? CrontabFullListing::fromArray($response->decoded) : null;
     }
@@ -1265,7 +1265,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/websites/{$websiteId}/crontab", [], $updateCrontabFullListing);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/crontab", [], $updateCrontabFullListing);
 
         return $response->isSuccess;
     }
@@ -1287,7 +1287,7 @@ final class WebsitesResource extends AbstractResource
     public function deleteUserCrontab(string $websiteId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/crontab");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/crontab");
 
         return $response->isSuccess;
     }
@@ -1304,7 +1304,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getDomainNginxFastCgi(string $domainId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/nginx_fastcgi");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -1322,7 +1322,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setDomainNginxFastCgi(string $domainId, ?bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$domainId}/nginx_fastcgi", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi", [], $value);
 
         return $response->isSuccess;
     }
@@ -1339,7 +1339,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function clearDomainNginxFastCgi(string $domainId): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$domainId}/nginx_fastcgi");
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi");
 
         return $response->isSuccess;
     }
@@ -1356,7 +1356,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getDomainNginxFastCgiExcludedPaths(string $domainId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/nginx_fastcgi_excluded_paths");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi_excluded_paths");
 
         return (array)($response->decoded ?? []);
     }
@@ -1374,7 +1374,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function addDomainNginxFastCgiExcludedPath(string $domainId, ?string $value): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$domainId}/nginx_fastcgi_excluded_paths", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi_excluded_paths", [], $value);
 
         return $response->isSuccess;
     }
@@ -1395,7 +1395,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'path' => $path,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$domainId}/nginx_fastcgi_excluded_paths", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$this->segment($domainId)}/nginx_fastcgi_excluded_paths", $query);
 
         return $response->isSuccess;
     }
@@ -1412,7 +1412,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getDomainWebserverRewrites(string $domainId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$domainId}/webserver_rewrites");
+        $response = $this->client->request(HttpMethod::GET, "/v2/domains/{$this->segment($domainId)}/webserver_rewrites");
 
         return array_map(static fn (array $item): WebServerRewrite => WebServerRewrite::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -1430,7 +1430,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setDomainWebserverRewrite(string $domainId, WebServerRewrite $webServerRewrite): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$domainId}/webserver_rewrites", [], $webServerRewrite);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/domains/{$this->segment($domainId)}/webserver_rewrites", [], $webServerRewrite);
 
         return $response->isSuccess;
     }
@@ -1451,7 +1451,7 @@ final class WebsitesResource extends AbstractResource
         $query = [
             'path' => $path,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$domainId}/webserver_rewrites", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/v2/domains/{$this->segment($domainId)}/webserver_rewrites", $query);
 
         return $response->isSuccess;
     }
@@ -1468,7 +1468,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteWebserverKind(string $websiteId): ?WebserverKind
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$websiteId}/webserver_kind");
+        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$this->segment($websiteId)}/webserver_kind");
 
         return \is_string($response->decoded) || \is_int($response->decoded) ? WebserverKind::tryFrom($response->decoded) : null;
     }
@@ -1485,7 +1485,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteIoncubeStatus(string $websiteId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$websiteId}/ioncube");
+        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$this->segment($websiteId)}/ioncube");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -1503,7 +1503,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setWebsiteIoncubeStatus(string $websiteId, ?bool $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/websites/{$websiteId}/ioncube", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/websites/{$this->segment($websiteId)}/ioncube", [], $value);
 
         return $response->isSuccess;
     }
@@ -1520,7 +1520,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteRedisState(string $websiteId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$websiteId}/redis");
+        $response = $this->client->request(HttpMethod::GET, "/v2/websites/{$this->segment($websiteId)}/redis");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -1538,7 +1538,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setWebsiteRedisState(string $websiteId, ?bool $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/v2/websites/{$websiteId}/redis", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/v2/websites/{$this->segment($websiteId)}/redis", [], $value);
 
         return $response->isSuccess;
     }
@@ -1555,7 +1555,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function restartWebsitePhp(string $websiteId): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/v2/websites/{$websiteId}/restart_php");
+        $response = $this->client->request(HttpMethod::POST, "/v2/websites/{$this->segment($websiteId)}/restart_php");
 
         return $response->isSuccess;
     }
@@ -1572,7 +1572,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsitePhpErrorLog(string $websiteId): ?string
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/php_error_log");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/php_error_log");
 
         return $response->text;
     }
@@ -1589,7 +1589,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteEnabledPhpExtensions(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/php_extensions");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/php_extensions");
 
         return (array)($response->decoded ?? []);
     }
@@ -1607,7 +1607,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function enableWebsitePhpExtension(string $websiteId, ?string $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::POST, "/websites/{$websiteId}/php_extensions", [], $value);
+        $response = $this->client->request(HttpMethod::POST, "/websites/{$this->segment($websiteId)}/php_extensions", [], $value);
 
         return $response->isSuccess;
     }
@@ -1625,7 +1625,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function disableWebsitePhpExtension(string $websiteId, ?string $value = null): bool
     {
-        $response = $this->client->request(HttpMethod::DELETE, "/websites/{$websiteId}/php_extensions", [], $value);
+        $response = $this->client->request(HttpMethod::DELETE, "/websites/{$this->segment($websiteId)}/php_extensions", [], $value);
 
         return $response->isSuccess;
     }
@@ -1642,7 +1642,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getWebsiteAvailablePhpExtensions(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/available_php_extensions");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/available_php_extensions");
 
         return (array)($response->decoded ?? []);
     }
@@ -1659,7 +1659,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getBuiltInPhpExtensions(string $websiteId): array
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/built_in_php_extensions");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/built_in_php_extensions");
 
         return (array)($response->decoded ?? []);
     }
@@ -1678,7 +1678,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function getContainerCronEnabledStatus(string $websiteId): ?bool
     {
-        $response = $this->client->request(HttpMethod::GET, "/websites/{$websiteId}/container_cron_enabled");
+        $response = $this->client->request(HttpMethod::GET, "/websites/{$this->segment($websiteId)}/container_cron_enabled");
 
         return $response->decoded === null ? null : (bool)$response->decoded;
     }
@@ -1698,7 +1698,7 @@ final class WebsitesResource extends AbstractResource
      */
     public function setContainerCronEnabledStatus(string $websiteId, bool $value): bool
     {
-        $response = $this->client->request(HttpMethod::PUT, "/websites/{$websiteId}/container_cron_enabled", [], $value);
+        $response = $this->client->request(HttpMethod::PUT, "/websites/{$this->segment($websiteId)}/container_cron_enabled", [], $value);
 
         return $response->isSuccess;
     }
@@ -1719,7 +1719,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteGitInfo(string $websiteId, ?string $orgId = null): ?WebsiteGithubConnection
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/git");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git");
 
         return \is_array($response->decoded) ? WebsiteGithubConnection::fromArray($response->decoded) : null;
     }
@@ -1740,7 +1740,7 @@ final class WebsitesResource extends AbstractResource
     public function deployWebsiteGithubNow(string $websiteId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/git");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git");
 
         return $response->isSuccess;
     }
@@ -1765,7 +1765,7 @@ final class WebsitesResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/websites/{$websiteId}/git", [], $websiteGithubConnection);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git", [], $websiteGithubConnection);
 
         return $response->isSuccess;
     }
@@ -1784,7 +1784,7 @@ final class WebsitesResource extends AbstractResource
     public function deleteWebsiteGit(string $websiteId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/websites/{$websiteId}/git");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git");
 
         return $response->isSuccess;
     }
@@ -1805,7 +1805,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteGitDeploys(string $websiteId, ?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/git/deploys");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git/deploys");
 
         return array_map(static fn (array $item): GitDeployInfo => GitDeployInfo::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -1827,7 +1827,7 @@ final class WebsitesResource extends AbstractResource
     public function getWebsiteGitDeploymentLog(string $websiteId, string $deploymentId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/git/deploys/{$deploymentId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git/deploys/{$this->segment($deploymentId)}");
 
         return $response->text;
     }
@@ -1849,7 +1849,7 @@ final class WebsitesResource extends AbstractResource
     public function cancelWebsiteGitDeploy(string $websiteId, string $deployId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/websites/{$websiteId}/git/deploys/{$deployId}/cancel");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/git/deploys/{$this->segment($deployId)}/cancel");
 
         return $response->isSuccess;
     }

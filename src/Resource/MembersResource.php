@@ -59,7 +59,7 @@ final class MembersResource extends AbstractResource
             'role' => $role,
             'siteAccess' => $siteAccess,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/members", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/members", $query);
 
         return \is_array($response->decoded) ? MembersListing::fromArray($response->decoded) : null;
     }
@@ -80,7 +80,7 @@ final class MembersResource extends AbstractResource
     public function createMember(NewMember $newMember, ?string $orgId = null): ?NewResourceUuid
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/members", [], $newMember);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/members", [], $newMember);
 
         return \is_array($response->decoded) ? NewResourceUuid::fromArray($response->decoded) : null;
     }
@@ -101,7 +101,7 @@ final class MembersResource extends AbstractResource
     public function getMember(string $memberId, ?string $orgId = null): ?Member
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/members/{$memberId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/members/{$this->segment($memberId)}");
 
         return \is_array($response->decoded) ? Member::fromArray($response->decoded) : null;
     }
@@ -123,7 +123,7 @@ final class MembersResource extends AbstractResource
     public function updateMember(string $memberId, UpdateMember $updateMember, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/members/{$memberId}", [], $updateMember);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/members/{$this->segment($memberId)}", [], $updateMember);
 
         return $response->isSuccess;
     }
@@ -144,7 +144,7 @@ final class MembersResource extends AbstractResource
     public function deleteMember(string $memberId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/members/{$memberId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/members/{$this->segment($memberId)}");
 
         return $response->isSuccess;
     }
@@ -165,7 +165,7 @@ final class MembersResource extends AbstractResource
     public function getOrgMemberLogin(string $memberId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/members/{$memberId}/sso");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/members/{$this->segment($memberId)}/sso");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -185,7 +185,7 @@ final class MembersResource extends AbstractResource
     public function getAccessTokens(?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/access_tokens");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/access_tokens");
 
         return array_map(static fn (array $item): OrgAccessToken => OrgAccessToken::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -206,7 +206,7 @@ final class MembersResource extends AbstractResource
     public function createAccessToken(NewAccessToken $newAccessToken, ?string $orgId = null): ?NewAccessTokenResponse
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/access_tokens", [], $newAccessToken);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/access_tokens", [], $newAccessToken);
 
         return \is_array($response->decoded) ? NewAccessTokenResponse::fromArray($response->decoded) : null;
     }
@@ -231,7 +231,7 @@ final class MembersResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}/access_tokens/{$tokenId}", [], $updateAccessToken);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}/access_tokens/{$this->segment($tokenId)}", [], $updateAccessToken);
 
         return $response->isSuccess;
     }
@@ -252,7 +252,7 @@ final class MembersResource extends AbstractResource
     public function deleteAccessToken(string $tokenId, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/access_tokens/{$tokenId}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/access_tokens/{$this->segment($tokenId)}");
 
         return $response->isSuccess;
     }
@@ -275,7 +275,7 @@ final class MembersResource extends AbstractResource
     public function createMemberSession(string $memberId, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/members/{$memberId}/session");
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/members/{$this->segment($memberId)}/session");
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }

@@ -38,7 +38,7 @@ final class OrgsResource extends AbstractResource
     public function getOrg(?string $orgId = null): ?Org
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}");
 
         return \is_array($response->decoded) ? Org::fromArray($response->decoded) : null;
     }
@@ -60,7 +60,7 @@ final class OrgsResource extends AbstractResource
     public function updateOrg(OrgUpdate $orgUpdate, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$orgId}", [], $orgUpdate);
+        $response = $this->client->request(HttpMethod::PATCH, "/orgs/{$this->segment($orgId)}", [], $orgUpdate);
 
         return $response->isSuccess;
     }
@@ -87,7 +87,7 @@ final class OrgsResource extends AbstractResource
         $query = [
             'force' => $force,
         ];
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}", $query);
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}", $query);
 
         return $response->isSuccess;
     }
@@ -110,7 +110,7 @@ final class OrgsResource extends AbstractResource
     public function setOrgAvatar(?array $formData = null, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/avatar", [], $formData, 'multipart/form-data');
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/avatar", [], $formData, 'multipart/form-data');
 
         return $response->isSuccess;
     }
@@ -131,7 +131,7 @@ final class OrgsResource extends AbstractResource
     public function deleteOrgAvatar(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/avatar");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/avatar");
 
         return $response->isSuccess;
     }
@@ -151,7 +151,7 @@ final class OrgsResource extends AbstractResource
     public function getCloudflareApiKeys(?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/cloudflare");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/cloudflare");
 
         return array_map(static fn (array $item): CloudFlareApiKey => CloudFlareApiKey::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -172,7 +172,7 @@ final class OrgsResource extends AbstractResource
     public function createCloudflareApiKey(NewCloudFlareToken $newCloudFlareToken, ?string $orgId = null): ?string
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::POST, "/orgs/{$orgId}/cloudflare", [], $newCloudFlareToken);
+        $response = $this->client->request(HttpMethod::POST, "/orgs/{$this->segment($orgId)}/cloudflare", [], $newCloudFlareToken);
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }
@@ -193,7 +193,7 @@ final class OrgsResource extends AbstractResource
     public function getCloudFlareKeyAffectedDomains(string $cloudflareKey, ?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/cloudflare/{$cloudflareKey}");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/cloudflare/{$this->segment($cloudflareKey)}");
 
         return (array)($response->decoded ?? []);
     }
@@ -218,7 +218,7 @@ final class OrgsResource extends AbstractResource
         ?string $orgId = null,
     ): bool {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$orgId}/cloudflare/{$cloudflareKey}", [], $updateCloudFlareApiKey);
+        $response = $this->client->request(HttpMethod::PUT, "/orgs/{$this->segment($orgId)}/cloudflare/{$this->segment($cloudflareKey)}", [], $updateCloudFlareApiKey);
 
         return $response->isSuccess;
     }
@@ -239,7 +239,7 @@ final class OrgsResource extends AbstractResource
     public function deleteCloudflareApiKey(string $cloudflareKey, ?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/cloudflare/{$cloudflareKey}");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/cloudflare/{$this->segment($cloudflareKey)}");
 
         return $response->isSuccess;
     }
@@ -287,7 +287,7 @@ final class OrgsResource extends AbstractResource
             'entityKind' => $entityKind,
             'search' => $search,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$orgId}/activities", $query);
+        $response = $this->client->request(HttpMethod::GET, "/v2/orgs/{$this->segment($orgId)}/activities", $query);
 
         return \is_array($response->decoded) ? ActivitiesListing::fromArray($response->decoded) : null;
     }
@@ -316,7 +316,7 @@ final class OrgsResource extends AbstractResource
             'timeInterval' => $timeInterval,
             'recursion' => $recursion,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/stats/websites/added", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/stats/websites/added", $query);
 
         return array_map(static fn (array $item): ResourceCountByInterval => ResourceCountByInterval::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -340,7 +340,7 @@ final class OrgsResource extends AbstractResource
         $query = [
             'timeInterval' => $timeInterval,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/stats/customers/added", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/stats/customers/added", $query);
 
         return array_map(static fn (array $item): ResourceCountByInterval => ResourceCountByInterval::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -358,7 +358,7 @@ final class OrgsResource extends AbstractResource
     public function getOrgGithubApp(?string $orgId = null): ?OrgGitHubApp
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/github/app");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/github/app");
 
         return \is_array($response->decoded) ? OrgGitHubApp::fromArray($response->decoded) : null;
     }
@@ -378,7 +378,7 @@ final class OrgsResource extends AbstractResource
     public function deleteOrgGithubApp(?string $orgId = null): bool
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$orgId}/github/app");
+        $response = $this->client->request(HttpMethod::DELETE, "/orgs/{$this->segment($orgId)}/github/app");
 
         return $response->isSuccess;
     }
@@ -398,7 +398,7 @@ final class OrgsResource extends AbstractResource
     public function getOrgGithubAppInfo(?string $orgId = null): array
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/github/repos");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/github/repos");
 
         return array_map(static fn (array $item): GithubRepositoryInfo => GithubRepositoryInfo::fromArray($item), (array)($response->decoded ?? []));
     }
@@ -418,7 +418,7 @@ final class OrgsResource extends AbstractResource
     public function getOrgGithubRepoRefs(string $repoOwner, string $repoName, ?string $orgId = null): ?GitRepositoryRefs
     {
         $orgId = $this->orgId($orgId);
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/github/repositories/{$repoOwner}/{$repoName}/refs");
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/github/repositories/{$this->segment($repoOwner)}/{$this->segment($repoName)}/refs");
 
         return \is_array($response->decoded) ? GitRepositoryRefs::fromArray($response->decoded) : null;
     }

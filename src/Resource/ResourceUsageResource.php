@@ -42,7 +42,7 @@ final class ResourceUsageResource extends AbstractResource
             'start' => $start,
             'end' => $end,
         ];
-        $response = $this->client->request(HttpMethod::GET, "/orgs/{$orgId}/websites/{$websiteId}/resource_usage", $query);
+        $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/resource_usage", $query);
 
         return \is_array($response->decoded) ? WebsiteResourceUsageFullListing::fromArray($response->decoded) : null;
     }

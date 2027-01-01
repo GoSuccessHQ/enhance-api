@@ -27,6 +27,7 @@ use GoSuccess\Enhance\Http\Response;
 use GoSuccess\Enhance\Resource\PlansResource;
 use GoSuccess\Enhance\Resource\ServersResource;
 use GoSuccess\Enhance\Resource\WebsitesResource;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ResourceRequestTest extends TestCase
@@ -38,6 +39,39 @@ final class ResourceRequestTest extends TestCase
         self::assertInstanceOf(WebsitesResource::class, $enhance->websites);
         self::assertInstanceOf(PlansResource::class, $enhance->plans);
         self::assertInstanceOf(ServersResource::class, $enhance->servers);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function pathValues(): iterable
+    {
+        yield 'an email address stays as it is' => ['info+x@example.com', 'info+x@example.com'];
+        yield 'a fragment' => ['a#b@example.com', 'a%23b@example.com'];
+        yield 'a query' => ['a?b@example.com', 'a%3Fb@example.com'];
+        yield 'a slash' => ['a/b', 'a%2Fb'];
+        yield 'a space' => ['Twenty Twenty-Four', 'Twenty%20Twenty-Four'];
+        yield 'a percent sign' => ['a%23b', 'a%2523b'];
+        yield 'an umlaut' => ['ü@example.com', '%C3%BC@example.com'];
+    }
+
+    #[DataProvider('pathValues')]
+    public function testPathParametersAreEncoded(string $value, string $encoded): void
+    {
+        $client = new SpyHttpClient(new Response(204, null, ''));
+        new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), $client)->emails->deleteWebsiteEmail('site', $value);
+
+        self::assertSame("/orgs/org/websites/site/emails/{$encoded}", $client->calls[0]['endpoint']);
+    }
+
+    public function testADotSegmentIsRejected(): void
+    {
+        $client = new SpyHttpClient(new Response(204, null, ''));
+        $enhance = new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), $client);
+
+        // The path would address the website instead of an email address.
+        $this->expectException(\InvalidArgumentException::class);
+        $enhance->emails->deleteWebsiteEmail('site', '..');
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void

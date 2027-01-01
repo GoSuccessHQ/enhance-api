@@ -77,6 +77,11 @@ $update->setNull('phpVersion');
 $enhance->websites->updateWebsite($update, $websiteId);
 ```
 
+### Path parameters
+
+Pass ids, names and email addresses as they are. The client encodes them for
+the URL; a value you encode yourself would be encoded twice.
+
 ### The organization id
 
 Most endpoints are scoped to an organization. The `orgId` you pass to
