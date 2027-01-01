@@ -47,6 +47,9 @@ final class CurlTransport implements Transport
             CURLOPT_CUSTOMREQUEST => $method->value,
             CURLOPT_HEADER => true,
             CURLOPT_HTTPHEADER => $headers,
+            // On a reused connection that is lost before the answer, libcurl sends the
+            // request again by itself, although the server may have processed it already.
+            CURLOPT_FRESH_CONNECT => $method !== HttpMethod::GET,
         ];
 
         if ($payload !== null) {
