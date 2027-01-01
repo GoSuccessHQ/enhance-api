@@ -66,16 +66,34 @@ $created = $enhance->websites->createWebsite($website, WebsiteKind::Normal);
 echo $created->id; // NewResourceUuid::$id
 ```
 
-By default, properties left as `null` are omitted from the request body. To
-clear a field via an update endpoint, mark it with `setNull()` so it is sent as
+By default, properties left as `null` are omitted from the request body. Where
+the API allows clearing a field of an update, it takes an `UnsetType` for it:
+
+```php
+use GoSuccess\Enhance\DTO\UnsetType;
+use GoSuccess\Enhance\DTO\UpdateWebsite;
+
+$unset = new UnsetType();
+$unset->unset = true;
+
+$update = new UpdateWebsite();
+$update->subscriptionId = $unset;
+
+$enhance->websites->updateWebsite($websiteId, $update);
+```
+
+For a field that is nullable instead, mark it with `setNull()` so it is sent as
 an explicit `null`:
 
 ```php
-$update = new UpdateWebsite();
-$update->setNull('phpVersion');
+use GoSuccess\Enhance\DTO\SetCgroupLimits;
 
-$enhance->websites->updateWebsite($update, $websiteId);
+$limits = new SetCgroupLimits();
+$limits->setNull('swapLimit');
 ```
+
+The limits of `CgroupLimits` do not need this: a limit set to `null` is sent as
+`null`, and one that was never set is omitted.
 
 ### Path parameters
 
