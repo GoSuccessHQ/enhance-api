@@ -130,6 +130,8 @@ A `429` is retried after `Retry-After` (capped at a minute) unless
 `retryOnRateLimit` is off; then it throws the `RateLimitException` right away,
 while transport errors and `5xx` responses of `GET`, `PUT` and `DELETE` are
 still retried. That suits callers with a deadline of their own.
+`UpdateEmailPassword` and `updateJoomlaUsername` are not repeated after such an
+error, because a first attempt that succeeded would make the second one fail.
 
 ## Error handling
 
