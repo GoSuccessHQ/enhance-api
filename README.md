@@ -226,7 +226,7 @@ src/
   Enum/                71 enums + HttpMethod/HttpStatusCode
   Exception/           Typed exception hierarchy
   Base/                AbstractResource, AbstractDto
-  Attribute/           ArrayItemType
+  Attribute/           ArrayItemType, JsonObject
 ```
 
 ## Development

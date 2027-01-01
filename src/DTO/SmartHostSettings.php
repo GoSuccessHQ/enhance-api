@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Enhance\DTO;
 
+use GoSuccess\Enhance\Attribute\JsonObject;
 use GoSuccess\Enhance\Base\AbstractDto;
 
 /**
@@ -15,5 +16,6 @@ class SmartHostSettings extends AbstractDto
     public ?array $host = null;
 
     /** @var array<string, mixed> */
+    #[JsonObject]
     public ?array $creds = null;
 }

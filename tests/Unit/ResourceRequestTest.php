@@ -11,11 +11,13 @@ use GoSuccess\Enhance\DTO\GitDeployInfo;
 use GoSuccess\Enhance\DTO\ListedPersistentApp;
 use GoSuccess\Enhance\DTO\LoginCreds;
 use GoSuccess\Enhance\DTO\LoginInfo;
+use GoSuccess\Enhance\DTO\NewDnsThirdPartyProvider;
 use GoSuccess\Enhance\DTO\NewResourceUuid;
 use GoSuccess\Enhance\DTO\NewWebsite;
 use GoSuccess\Enhance\DTO\PersistentApp;
 use GoSuccess\Enhance\DTO\ResourceSample;
 use GoSuccess\Enhance\DTO\ResourceSampleIoDevice;
+use GoSuccess\Enhance\DTO\SmartHostSettings;
 use GoSuccess\Enhance\DTO\UnsetType;
 use GoSuccess\Enhance\DTO\UpdatePersistentAppEnv;
 use GoSuccess\Enhance\DTO\UpdatePlan;
@@ -162,6 +164,22 @@ final class ResourceRequestTest extends TestCase
         $limits->iops = 5;
 
         self::assertSame('{"iops":5}', json_encode($limits));
+    }
+
+    public function testEmptyObjectMapsAreSentAsObjects(): void
+    {
+        $provider = NewDnsThirdPartyProvider::fromArray(['url' => 'x', 'headers' => []]);
+        $smartHost = SmartHostSettings::fromArray(['host' => ['hostname' => 'x'], 'creds' => []]);
+
+        self::assertSame('{"url":"x","headers":{}}', json_encode($provider));
+        self::assertSame('{"host":{"hostname":"x"},"creds":{}}', json_encode($smartHost));
+
+        $provider->headers = ['X-Key' => 'a'];
+        self::assertSame('{"url":"x","headers":{"X-Key":"a"}}', json_encode($provider));
+
+        $plan = new UpdatePlan();
+        $plan->allowedPhpVersions = [];
+        self::assertSame('{"allowedPhpVersions":[]}', json_encode($plan), 'a list stays a list');
     }
 
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void
