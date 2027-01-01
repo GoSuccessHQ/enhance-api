@@ -116,6 +116,10 @@ final class MysqlResource extends AbstractResource
         ];
         $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/mysql-dbs/{$this->segment($dbName)}/sso", $query);
 
+        if ($response->isRedirect) {
+            return $response->location;
+        }
+
         return $response->decoded === null ? null : (string)$response->decoded;
     }
 
@@ -372,6 +376,10 @@ final class MysqlResource extends AbstractResource
             'shouldRedirect' => $shouldRedirect,
         ];
         $response = $this->client->request(HttpMethod::GET, "/orgs/{$this->segment($orgId)}/websites/{$this->segment($websiteId)}/phpmyadmin", $query);
+
+        if ($response->isRedirect) {
+            return $response->location;
+        }
 
         return $response->decoded === null ? null : (string)$response->decoded;
     }

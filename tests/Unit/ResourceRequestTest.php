@@ -74,6 +74,25 @@ final class ResourceRequestTest extends TestCase
         $enhance->emails->deleteWebsiteEmail('site', '..');
     }
 
+    /**
+     * @return iterable<string, array{Response}>
+     */
+    public static function ssoResponses(): iterable
+    {
+        yield 'in the body' => [new Response(200, 'https://example.test/sso', '"https://example.test/sso"')];
+        yield 'as a redirect (shouldRedirect)' => [new Response(307, null, '', ['location' => 'https://example.test/sso'])];
+    }
+
+    #[DataProvider('ssoResponses')]
+    public function testSsoMethodsReturnTheUrl(Response $response): void
+    {
+        $enhance = new Enhance(new Configuration('https://cp.example.com/api', 'org', 'token'), new SpyHttpClient($response));
+
+        self::assertSame('https://example.test/sso', $enhance->wordpress->getWordpressUserSsoUrl('site', 'app', 1, true));
+        self::assertSame('https://example.test/sso', $enhance->mysql->getPhpMyAdminSSOUrl('site', 'db', true));
+        self::assertSame('https://example.test/sso', $enhance->mysql->getPhpMyAdminWebsiteSSOUrl('site', true));
+    }
+
     public function testCreateWebsiteBuildsRequestAndHydratesResponse(): void
     {
         $client = new SpyHttpClient(new Response(201, ['id' => 'uuid-1'], '{"id":"uuid-1"}'));
