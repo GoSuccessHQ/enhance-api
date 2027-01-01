@@ -113,7 +113,7 @@ final class LoginsResource extends AbstractResource
      * By default, the realm in which to look up a given login is dictated by the domain on which the request is made.  If it matches a mapped to a ControlPanel website belonging to an MO or a reseller then that MO or reseller is used as the relam from which to select the login.  If the login exists directly as a member of the chosen realm then that login will be selected in preference to any which exists within the realm itself.
      * The realm derived from the control panel domain can be overridden with the realmId parameter to specify a particular reseller or the MO.
      * The authentication result is a JWT session token and a list detailing the organizations in which login is a member.
-     * In case of 2FA, the API creates a verification pin and answers with a 201 http status code. The result then has no memberships but an authMethod ("email" or "otp"), which verify2FA and resendPin take.
+     * In case of 2FA, the API creates a verification pin and answers with a 201 http status code. The result then has no memberships but an authMethod ("email" or "otp"), which verify2FA and resendPin take. Should the API send no body, the result is null.
      *
      * @link https://apidocs.enhance.com/#/logins/createSession
      * POST /login/sessions
